@@ -1,0 +1,52 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.stageplatform.model;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "application")
+public class Application {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private boolean validate;
+    private String message;
+
+    // Relation : chaque application est liée à une offre
+    @ManyToOne
+    @JoinColumn(name = "offer_id")
+    private Offer offer;
+
+    // Relation : chaque application appartient à un compte
+    @ManyToOne
+    @JoinColumn(name = "account_id")
+    private Account account;
+
+    public Application() {}
+
+    public Application(boolean validate, String message) {
+        this.validate = validate;
+        this.message = message;
+    }
+
+    // Getters & Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public boolean isValidate() { return validate; }
+    public void setValidate(boolean validate) { this.validate = validate; }
+
+    public String getMessage() { return message; }
+    public void setMessage(String message) { this.message = message; }
+
+    public Offer getOffer() { return offer; }
+    public void setOffer(Offer offer) { this.offer = offer; }
+
+    public Account getAccount() { return account; }
+    public void setAccount(Account account) { this.account = account; }
+}

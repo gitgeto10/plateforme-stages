@@ -1,0 +1,74 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+
+package com.stageplatform.model;
+
+import jakarta.persistence.*;
+import java.util.Date;
+import java.util.List;
+
+@Entity
+@Table(name = "offer")
+public class Offer {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id_off;
+
+    @Temporal(TemporalType.DATE)
+    private Date dateOff;
+
+    private String description;
+    private String ville;
+    private String duree;
+
+    // Relation : une offre est créée par un seul compte
+    @ManyToOne
+    @JoinColumn(name = "creator_id")
+    private Account creator;
+
+    // Relation : une offre concerne un domaine
+    @ManyToOne
+    @JoinColumn(name = "domain_id")
+    private Domain domain;
+
+    // Relation : plusieurs candidatures pour une offre
+    @OneToMany(mappedBy = "offer", cascade = CascadeType.ALL)
+    private List<Application> applications;
+
+    public Offer() {}
+
+    public Offer(Date dateOff, String description, String ville, String duree) {
+        this.dateOff = dateOff;
+        this.description = description;
+        this.ville = ville;
+        this.duree = duree;
+    }
+
+    // Getters & Setters
+    public Long getId_off() { return id_off; }
+    public void setId_off(Long id_off) { this.id_off = id_off; }
+
+    public Date getDateOff() { return dateOff; }
+    public void setDateOff(Date dateOff) { this.dateOff = dateOff; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public String getVille() { return ville; }
+    public void setVille(String ville) { this.ville = ville; }
+
+    public String getDuree() { return duree; }
+    public void setDuree(String duree) { this.duree = duree; }
+
+    public Account getCreator() { return creator; }
+    public void setCreator(Account creator) { this.creator = creator; }
+
+    public Domain getDomain() { return domain; }
+    public void setDomain(Domain domain) { this.domain = domain; }
+
+    public List<Application> getApplications() { return applications; }
+    public void setApplications(List<Application> applications) { this.applications = applications; }
+}

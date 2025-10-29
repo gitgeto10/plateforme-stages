@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.stageplatform.model;
 
 import jakarta.persistence.*;
@@ -18,21 +14,26 @@ public class Account {
     private String login;
     private String password;
 
-    // Relation : plusieurs comptes appartiennent à un seul user
+    // Plusieurs comptes appartiennent à un user
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
 
-    // Relation : plusieurs comptes peuvent avoir un rôle
+    // Plusieurs comptes appartiennent à un domaine
+    @ManyToOne
+    @JoinColumn(name = "domain_id")
+    private Domain domain;
+
+    // Plusieurs comptes ont un rôle
     @ManyToOne
     @JoinColumn(name = "role_id")
     private Role role;
 
-    // Relation : un compte peut créer plusieurs offres
+    // Un compte peut créer plusieurs offres
     @OneToMany(mappedBy = "creator", cascade = CascadeType.ALL)
     private List<Offer> offers;
 
-    // Relation : un compte peut postuler à plusieurs offres
+    // Un compte peut postuler à plusieurs offres
     @OneToMany(mappedBy = "account", cascade = CascadeType.ALL)
     private List<Application> applications;
 
@@ -55,6 +56,9 @@ public class Account {
 
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+
+    public Domain getDomain() { return domain; }
+    public void setDomain(Domain domain) { this.domain = domain; }
 
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }

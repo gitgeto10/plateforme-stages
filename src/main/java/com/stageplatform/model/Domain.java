@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.stageplatform.model;
 
 import jakarta.persistence.*;
@@ -19,12 +15,12 @@ public class Domain {
     private String description;
     private String password;
 
-    // Un domaine contient plusieurs utilisateurs
-    @OneToMany(mappedBy = "domain")
-    private List<User> users;
+    // ✅ Un domaine contient plusieurs comptes
+    @OneToMany(mappedBy = "domain", cascade = CascadeType.ALL)
+    private List<Account> accounts;
 
-    // Un domaine concerne plusieurs offres
-    @OneToMany(mappedBy = "domain")
+    // ✅ Un domaine concerne plusieurs offres
+    @OneToMany(mappedBy = "domain", cascade = CascadeType.ALL)
     private List<Offer> offers;
 
     public Domain() {}
@@ -47,8 +43,8 @@ public class Domain {
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
 
-    public List<User> getUsers() { return users; }
-    public void setUsers(List<User> users) { this.users = users; }
+    public List<Account> getAccounts() { return accounts; }
+    public void setAccounts(List<Account> accounts) { this.accounts = accounts; }
 
     public List<Offer> getOffers() { return offers; }
     public void setOffers(List<Offer> offers) { this.offers = offers; }

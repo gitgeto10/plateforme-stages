@@ -1,11 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-/**
- *
- * @author dell
- */
 package com.stageplatform.model;
 
 import jakarta.persistence.*;
@@ -30,14 +22,9 @@ public class User {
     private String diplomat;
     private String city;
 
-    // Relation : un user a plusieurs comptes
+    // ✅ Relation : un user peut avoir plusieurs comptes
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private List<Account> accounts;
-
-    // Relation : un user appartient à un seul domaine
-    @ManyToOne
-    @JoinColumn(name = "domain_id")
-    private Domain domain;
 
     public User() {}
 
@@ -70,7 +57,4 @@ public class User {
 
     public List<Account> getAccounts() { return accounts; }
     public void setAccounts(List<Account> accounts) { this.accounts = accounts; }
-
-    public Domain getDomain() { return domain; }
-    public void setDomain(Domain domain) { this.domain = domain; }
 }

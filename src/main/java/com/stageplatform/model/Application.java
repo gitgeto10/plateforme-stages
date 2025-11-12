@@ -26,6 +26,8 @@ public class Application {
     @ManyToOne
     @JoinColumn(name = "account_id")
     private Account account;
+    private String cvPath; // chemin du CV sur le serveur
+
 
     public Application() {}
 
@@ -49,4 +51,8 @@ public class Application {
 
     public Account getAccount() { return account; }
     public void setAccount(Account account) { this.account = account; }
+    
+    public String getCvPath() {return cvPath;}
+    public void setCvPath(String cvPath) {this.cvPath = cvPath;}
+
 }

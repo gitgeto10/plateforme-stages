@@ -22,7 +22,7 @@ public class User {
     private String diplomat;
     private String city;
 
-    // ✅ Relation : un user peut avoir plusieurs comptes
+    // Relation : un user peut avoir plusieurs comptes
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private List<Account> accounts;
 

@@ -15,11 +15,11 @@ public class Domain {
     private String description;
     private String password;
 
-    // ✅ Un domaine contient plusieurs comptes
+    // Un domaine contient plusieurs comptes
     @OneToMany(mappedBy = "domain", cascade = CascadeType.ALL)
     private List<Account> accounts;
 
-    // ✅ Un domaine concerne plusieurs offres
+    // Un domaine concerne plusieurs offres
     @OneToMany(mappedBy = "domain", cascade = CascadeType.ALL)
     private List<Offer> offers;
 

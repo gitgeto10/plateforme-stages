@@ -36,58 +36,44 @@ const UsersManagement = () => {
 
   const fetchUsers = async () => {
     try {
-      // Replace with actual API call
-      // const response = await axios.get('/api/admin/utilisateurs')
-      // setUsers(response.data)
-      
-      // Mock data
-      const mockUsers = [
-        {
-          id: 1,
-          nom: 'Alami',
-          prenom: 'Mohammed',
-          email: 'mohammed.alami@email.com',
-          telephone: '+212 6XX XXX XXX',
-          role: 'ETUDIANT',
-          filiere: 'Informatique',
-          niveau: 'Master 2',
-          dateInscription: '2024-01-10'
-        },
-        {
-          id: 2,
-          nom: 'Bennani',
-          prenom: 'Sarah',
-          email: 'sarah.bennani@email.com',
-          telephone: '+212 6XX XXX XXX',
-          role: 'ETUDIANT',
-          filiere: 'Design',
-          niveau: 'Licence 3',
-          dateInscription: '2024-01-12'
-        },
-        {
-          id: 3,
-          nom: 'Tech Solutions',
-          prenom: 'Hassan',
-          email: 'contact@techsolutions.com',
-          telephone: '+212 5XX XXX XXX',
-          role: 'ENTREPRISE',
-          nomEntreprise: 'TechCorp',
-          secteurActivite: 'Technologie',
-          dateInscription: '2024-01-05'
-        },
-        {
-          id: 4,
-          nom: 'Tazi',
-          prenom: 'Youssef',
-          email: 'youssef.tazi@email.com',
-          telephone: '+212 6XX XXX XXX',
-          role: 'ETUDIANT',
-          filiere: 'Informatique',
-          niveau: 'Master 1',
-          dateInscription: '2024-01-08'
+      const response = await axios.get('/api/admin/utilisateurs')
+
+      const mappedUsers = response.data.map((account) => {
+        const role = account.role?.name || 'USER'
+        const fullName = account.user?.name || account.login || ''
+        const nameParts = fullName.split(' ')
+        const prenom = nameParts[0] || ''
+        const nom = nameParts.slice(1).join(' ') || ''
+
+        const diplomat = account.user?.diplomat || ''
+        let filiere = ''
+        let niveau = ''
+        let nomEntreprise = ''
+
+        if (role === 'ETUDIANT' && diplomat) {
+          const parts = diplomat.split('-').map(p => p.trim())
+          filiere = parts[0] || ''
+          niveau = parts[1] || ''
+        } else if (role === 'ENTREPRISE') {
+          nomEntreprise = diplomat
         }
-      ]
-      setUsers(mockUsers)
+
+        return {
+          id: account.id_acc,
+          nom,
+          prenom,
+          email: account.user?.emailAddress || account.login,
+          telephone: account.user?.phoneNumber || '',
+          role,
+          filiere,
+          niveau,
+          nomEntreprise,
+          secteurActivite: '',
+          dateInscription: new Date().toISOString()
+        }
+      })
+
+      setUsers(mappedUsers)
       setLoading(false)
     } catch (error) {
       console.error('Error fetching users:', error)
@@ -166,10 +152,41 @@ const UsersManagement = () => {
 
     try {
       if (modalMode === 'create') {
-        // await axios.post('/api/admin/utilisateurs', formData)
+        const diplomat = formData.role === 'ETUDIANT'
+          ? `${formData.filiere} - ${formData.niveau}`
+          : formData.role === 'ENTREPRISE'
+            ? formData.nomEntreprise
+            : 'ADMIN'
+
+        const payload = {
+          name: `${formData.prenom} ${formData.nom}`.trim(),
+          phone: formData.telephone,
+          email: formData.email,
+          city: '',
+          diplomat,
+          login: formData.email,
+          password: formData.password,
+          role: formData.role
+        }
+
+        await axios.post('/api/admin/utilisateurs', payload)
         setSuccess('Utilisateur créé avec succès')
       } else {
-        // await axios.put(`/api/admin/utilisateurs/${selectedUser.id}`, formData)
+        const diplomat = formData.role === 'ETUDIANT'
+          ? `${formData.filiere} - ${formData.niveau}`
+          : formData.role === 'ENTREPRISE'
+            ? formData.nomEntreprise
+            : 'ADMIN'
+
+        const payload = {
+          name: `${formData.prenom} ${formData.nom}`.trim(),
+          phone: formData.telephone,
+          email: formData.email,
+          city: '',
+          diplomat
+        }
+
+        await axios.put(`/api/admin/utilisateurs/${selectedUser.id}`, payload)
         setSuccess('Utilisateur modifié avec succès')
       }
       
@@ -189,7 +206,7 @@ const UsersManagement = () => {
     }
 
     try {
-      // await axios.delete(`/api/admin/utilisateurs/${userId}`)
+      await axios.delete(`/api/admin/utilisateurs/${userId}`)
       setUsers(users.filter(user => user.id !== userId))
     } catch (error) {
       console.error('Error deleting user:', error)

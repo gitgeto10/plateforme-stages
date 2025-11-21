@@ -1,4 +1,5 @@
 import React from 'react'
+import axios from 'axios'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { 
@@ -112,17 +113,61 @@ const DashboardOverview = () => {
     stagesEnCours: 0
   })
 
+  const [recentActivities, setRecentActivities] = React.useState([])
+
   React.useEffect(() => {
-    // Fetch stats from API
-    // Mock data for now
-    setStats({
-      totalUtilisateurs: 125,
-      totalEtudiants: 89,
-      totalEntreprises: 34,
-      totalOffres: 48,
-      offresActives: 32,
-      stagesEnCours: 21
-    })
+    const fetchStats = async () => {
+      try {
+        const [usersRes, offersRes] = await Promise.all([
+          axios.get('/api/admin/utilisateurs'),
+          axios.get('/api/admin/offres')
+        ])
+
+        const users = usersRes.data
+        const offers = offersRes.data
+
+        const totalUtilisateurs = users.length
+        const totalEtudiants = users.filter(u => u.role?.name === 'ETUDIANT' || u.role === 'ETUDIANT').length
+        const totalEntreprises = users.filter(u => u.role?.name === 'ENTREPRISE' || u.role === 'ENTREPRISE').length
+        const totalOffres = offers.length
+
+        setStats(prev => ({
+          ...prev,
+          totalUtilisateurs,
+          totalEtudiants,
+          totalEntreprises,
+          totalOffres
+        }))
+
+        const activities = []
+
+        users.slice(-3).reverse().forEach(u => {
+          const name = u.user?.name || u.name || u.login || 'Utilisateur'
+          const role = u.role?.name || u.role || ''
+          activities.push({
+            type: 'user',
+            title: 'Nouvelle inscription',
+            description: `${role || 'Utilisateur'} - ${name}`,
+            time: ''
+          })
+        })
+
+        offers.slice(-3).reverse().forEach(o => {
+          activities.push({
+            type: 'offer',
+            title: 'Nouvelle offre publiée',
+            description: `${o.entrepriseNom || 'Entreprise'} - ${o.titre || 'Offre'}`,
+            time: ''
+          })
+        })
+
+        setRecentActivities(activities.slice(0, 5))
+      } catch (error) {
+        console.error('Error fetching admin stats:', error)
+      }
+    }
+
+    fetchStats()
   }, [])
 
   const statCards = [
@@ -197,27 +242,24 @@ const DashboardOverview = () => {
         <div className="card">
           <h3 className="text-lg font-semibold mb-4">Activité récente</h3>
           <div className="space-y-3">
-            <div className="flex items-center justify-between py-2 border-b">
-              <div>
-                <p className="text-sm font-medium">Nouvelle inscription</p>
-                <p className="text-xs text-gray-500">Étudiant - Mohammed Alami</p>
-              </div>
-              <span className="text-xs text-gray-500">Il y a 1h</span>
-            </div>
-            <div className="flex items-center justify-between py-2 border-b">
-              <div>
-                <p className="text-sm font-medium">Nouvelle offre publiée</p>
-                <p className="text-xs text-gray-500">TechCorp - Développeur Full Stack</p>
-              </div>
-              <span className="text-xs text-gray-500">Il y a 3h</span>
-            </div>
-            <div className="flex items-center justify-between py-2">
-              <div>
-                <p className="text-sm font-medium">Stage démarré</p>
-                <p className="text-xs text-gray-500">DataSolutions - Sarah Bennani</p>
-              </div>
-              <span className="text-xs text-gray-500">Hier</span>
-            </div>
+            {recentActivities.length === 0 ? (
+              <p className="text-sm text-gray-500">Aucune activité récente</p>
+            ) : (
+              recentActivities.map((act, idx) => (
+                <div
+                  key={idx}
+                  className={`flex items-center justify-between py-2 ${idx < recentActivities.length - 1 ? 'border-b' : ''}`}
+                >
+                  <div>
+                    <p className="text-sm font-medium">{act.title}</p>
+                    <p className="text-xs text-gray-500">{act.description}</p>
+                  </div>
+                  {act.time && (
+                    <span className="text-xs text-gray-500">{act.time}</span>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

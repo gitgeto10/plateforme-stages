@@ -21,79 +21,23 @@ const OffersManagement = () => {
 
   const fetchOffers = async () => {
     try {
-      // Replace with actual API call
-      // const response = await axios.get('/api/admin/offres')
-      // setOffers(response.data)
-      
-      // Mock data
-      const mockOffers = [
-        {
-          id: 1,
-          titre: 'Développeur Full Stack',
-          description: 'Développement d\'applications web avec React et Node.js',
-          entreprise: { nom: 'TechCorp', id: 1 },
-          filiere: 'Informatique',
-          duree: '3 mois',
-          dateDebut: '2024-06-01',
-          ville: 'Casablanca',
-          nombreCandidatures: 12,
-          statut: 'Actif',
-          dateCreation: '2024-01-15'
-        },
-        {
-          id: 2,
-          titre: 'Designer UI/UX',
-          description: 'Conception d\'interfaces utilisateur modernes',
-          entreprise: { nom: 'DesignHub', id: 2 },
-          filiere: 'Design',
-          duree: '4 mois',
-          dateDebut: '2024-07-01',
-          ville: 'Rabat',
-          nombreCandidatures: 8,
-          statut: 'Actif',
-          dateCreation: '2024-01-18'
-        },
-        {
-          id: 3,
-          titre: 'Data Analyst',
-          description: 'Analyse de données et création de rapports',
-          entreprise: { nom: 'DataSolutions', id: 3 },
-          filiere: 'Informatique',
-          duree: '6 mois',
-          dateDebut: '2024-05-15',
-          ville: 'Marrakech',
-          nombreCandidatures: 15,
-          statut: 'Actif',
-          dateCreation: '2024-01-10'
-        },
-        {
-          id: 4,
-          titre: 'Assistant Marketing Digital',
-          description: 'Gestion des réseaux sociaux et création de contenu',
-          entreprise: { nom: 'MarketPro', id: 4 },
-          filiere: 'Marketing',
-          duree: '3 mois',
-          dateDebut: '2024-06-15',
-          ville: 'Casablanca',
-          nombreCandidatures: 6,
-          statut: 'Actif',
-          dateCreation: '2024-01-20'
-        },
-        {
-          id: 5,
-          titre: 'Ingénieur Génie Civil',
-          description: 'Participation à la conception et au suivi de projets',
-          entreprise: { nom: 'BuildCo', id: 5 },
-          filiere: 'Genie Civil',
-          duree: '5 mois',
-          dateDebut: '2024-07-01',
-          ville: 'Tanger',
-          nombreCandidatures: 4,
-          statut: 'Expiré',
-          dateCreation: '2023-12-20'
-        }
-      ]
-      setOffers(mockOffers)
+      const response = await axios.get('/api/admin/offres')
+
+      const mapped = response.data.map((o) => ({
+        id: o.id,
+        titre: o.titre,
+        description: o.description,
+        entreprise: { nom: o.entrepriseNom },
+        filiere: o.filiere,
+        duree: o.duree,
+        dateDebut: o.dateDebut,
+        ville: o.ville,
+        nombreCandidatures: o.nombreCandidatures,
+        statut: o.statut,
+        dateCreation: o.dateCreation
+      }))
+
+      setOffers(mapped)
       setLoading(false)
     } catch (error) {
       console.error('Error fetching offers:', error)
@@ -125,7 +69,7 @@ const OffersManagement = () => {
     }
 
     try {
-      // await axios.delete(`/api/admin/offres/${offerId}`)
+      await axios.delete(`/api/admin/offres/${offerId}`)
       setOffers(offers.filter(offer => offer.id !== offerId))
     } catch (error) {
       console.error('Error deleting offer:', error)

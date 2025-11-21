@@ -18,84 +18,8 @@ const EnterprisesManagement = () => {
 
   const fetchEnterprises = async () => {
     try {
-      // Replace with actual API call
-      // const response = await axios.get('/api/admin/entreprises')
-      // setEnterprises(response.data)
-      
-      // Mock data
-      const mockEnterprises = [
-        {
-          id: 1,
-          nomEntreprise: 'TechCorp',
-          secteurActivite: 'Technologie',
-          contact: {
-            nom: 'Alami',
-            prenom: 'Hassan',
-            email: 'contact@techcorp.com',
-            telephone: '+212 5XX XXX XXX'
-          },
-          nombreOffres: 5,
-          nombreStagesActifs: 3,
-          dateInscription: '2024-01-05'
-        },
-        {
-          id: 2,
-          nomEntreprise: 'DesignHub',
-          secteurActivite: 'Design & Créativité',
-          contact: {
-            nom: 'Bennani',
-            prenom: 'Salma',
-            email: 'contact@designhub.com',
-            telephone: '+212 5XX XXX XXX'
-          },
-          nombreOffres: 3,
-          nombreStagesActifs: 2,
-          dateInscription: '2024-01-08'
-        },
-        {
-          id: 3,
-          nomEntreprise: 'DataSolutions',
-          secteurActivite: 'Data & Analytics',
-          contact: {
-            nom: 'Tazi',
-            prenom: 'Omar',
-            email: 'contact@datasolutions.com',
-            telephone: '+212 5XX XXX XXX'
-          },
-          nombreOffres: 4,
-          nombreStagesActifs: 2,
-          dateInscription: '2024-01-03'
-        },
-        {
-          id: 4,
-          nomEntreprise: 'MarketPro',
-          secteurActivite: 'Marketing Digital',
-          contact: {
-            nom: 'El Amrani',
-            prenom: 'Fatima',
-            email: 'contact@marketpro.com',
-            telephone: '+212 5XX XXX XXX'
-          },
-          nombreOffres: 2,
-          nombreStagesActifs: 1,
-          dateInscription: '2024-01-12'
-        },
-        {
-          id: 5,
-          nomEntreprise: 'BuildCo',
-          secteurActivite: 'Construction & BTP',
-          contact: {
-            nom: 'Idrissi',
-            prenom: 'Karim',
-            email: 'contact@buildco.com',
-            telephone: '+212 5XX XXX XXX'
-          },
-          nombreOffres: 3,
-          nombreStagesActifs: 1,
-          dateInscription: '2023-12-15'
-        }
-      ]
-      setEnterprises(mockEnterprises)
+      const response = await axios.get('/api/admin/entreprises')
+      setEnterprises(response.data)
       setLoading(false)
     } catch (error) {
       console.error('Error fetching enterprises:', error)
@@ -123,7 +47,7 @@ const EnterprisesManagement = () => {
     }
 
     try {
-      // await axios.delete(`/api/admin/entreprises/${enterpriseId}`)
+      await axios.delete(`/api/admin/entreprises/${enterpriseId}`)
       setEnterprises(enterprises.filter(ent => ent.id !== enterpriseId))
     } catch (error) {
       console.error('Error deleting enterprise:', error)

@@ -31,8 +31,8 @@ const CreateOffer = () => {
   }
 
   const validateForm = () => {
-    if (!formData.titre || !formData.description || !formData.filiere || !formData.duree || !formData.dateDebut) {
-      setError('Veuillez remplir tous les champs obligatoires')
+    if (!formData.description || !formData.duree || !formData.dateDebut) {
+      setError('Veuillez remplir au moins la description, la durée et la date de début')
       return false
     }
 
@@ -46,21 +46,31 @@ const CreateOffer = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    
-    if (!validateForm()) {
-      return
+
+    if (!validateForm()) return
+
+      setLoading(true)
+      try {
+       // Adapter les champs du formulaire à ton entité Offer (backend)
+        const payload = {
+          dateOff: formData.dateDebut,
+          dateEnd: formData.dateFin || null,
+          description: formData.description || formData.titre,
+         ville: formData.ville,
+      duree: formData.duree
+      // plus tard: creator, domain...
+       // creator: { id_acc: ... },
+      // domain: { id: ... }
     }
 
-    setLoading(true)
-    try {
-      // await axios.post('/api/entreprise/offres', formData)
-      console.log('Offer created:', formData)
-      navigate('/entreprise/offres')
-    } catch (error) {
-      console.error('Error creating offer:', error)
-      setError(error.response?.data?.message || 'Erreur lors de la création de l\'offre')
-      setLoading(false)
-    }
+     await axios.post('/api/offers', payload)
+
+     navigate('/entreprise/offres')
+  }  catch (error) {
+     console.error('Error creating offer:', error)
+     setError(error.response?.data?.message || "Erreur lors de la création de l'offre")
+     setLoading(false)
+  }
   }
 
   return (
@@ -93,13 +103,12 @@ const CreateOffer = () => {
             <div className="space-y-4">
               <div>
                 <label htmlFor="titre" className="block text-sm font-medium text-gray-700 mb-2">
-                  Titre du stage *
+                  Titre du stage
                 </label>
                 <input
                   id="titre"
                   name="titre"
                   type="text"
-                  required
                   className="input-field"
                   placeholder="Ex: Développeur Full Stack"
                   value={formData.titre}

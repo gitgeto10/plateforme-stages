@@ -11,6 +11,7 @@ import {
   Filter,
   Building2
 } from 'lucide-react'
+import axios from 'axios'
 import OffersList from '../components/entreprise/OffersList'
 import CreateOffer from '../components/entreprise/CreateOffer'
 import ApplicationsManagement from '../components/entreprise/ApplicationsManagement'
@@ -115,14 +116,52 @@ const DashboardOverview = () => {
   })
 
   useEffect(() => {
-    // Fetch stats from API
-    // Mock data for now
-    setStats({
-      totalOffres: 12,
-      candidaturesEnAttente: 8,
-      stagesEnCours: 5,
-      candidaturesAcceptees: 15
-    })
+    const fetchStats = async () => {
+      try {
+        // Récupérer toutes les offres depuis le backend
+        const offersResponse = await axios.get('/api/offers')
+        const offers = offersResponse.data || []
+
+        const now = new Date()
+
+        // Total d'offres (pour l'instant globales)
+        const totalOffres = offers.length
+
+        // Candidatures en attente / acceptées / stages en cours
+        // -> dépend de la structure réelle de o.applications[*].status
+        let candidaturesEnAttente = 0
+        let candidaturesAcceptees = 0
+        let stagesEnCours = 0
+
+        offers.forEach(o => {
+          if (Array.isArray(o.applications)) {
+            o.applications.forEach(app => {
+              const status = (app.status || '').toLowerCase()
+              if (status === 'pending' || status === 'en_attente') {
+                candidaturesEnAttente += 1
+              }
+              if (status === 'accepted' || status === 'acceptee' || status === 'acceptée') {
+                candidaturesAcceptees += 1
+              }
+              if (status === 'in_progress' || status === 'en_cours') {
+                stagesEnCours += 1
+              }
+            })
+          }
+        })
+
+        setStats({
+          totalOffres,
+          candidaturesEnAttente,
+          stagesEnCours,
+          candidaturesAcceptees
+        })
+      } catch (error) {
+        console.error('Erreur lors du chargement des statistiques entreprise :', error)
+      }
+    }
+
+    fetchStats()
   }, [])
 
   const statCards = [

@@ -20,45 +20,58 @@ const ApplicationsManagement = () => {
 
   const fetchApplications = async () => {
     try {
-      // Replace with actual API call
-      // const response = await axios.get('/api/entreprise/candidatures')
-      // setApplications(response.data)
-      
-      // Mock data
-      const mockApplications = [
-        {
-          id: 1,
-          etudiant: { nom: 'Alami', prenom: 'Mohammed', email: 'mohammed.alami@email.com', filiere: 'Informatique', niveau: 'Master 2' },
-          offre: { titre: 'Développeur Full Stack', id: 1 },
-          datePostulation: '2024-01-15',
-          statut: 'En attente',
-          message: 'Je suis très intéressé par cette opportunité et j\'aimerais mettre en pratique mes compétences en développement web.',
-          cv: 'cv_mohammed_alami.pdf'
+      // Adapter l'URL à ton backend si besoin
+      // Par exemple : /api/entreprise/candidatures ou /api/applications?entrepriseId=...
+      const response = await axios.get('/api/entreprise/candidatures')
+      const apiApplications = response.data || []
+
+      // Si ta réponse a un format différent, adapte ce mapping
+      // Ici on suppose une structure proche du mock initial
+      const mapped = apiApplications.map(a => ({
+        id: a.id,
+        etudiant: {
+          nom: a.student?.lastName || a.etudiant?.nom || '',
+          prenom: a.student?.firstName || a.etudiant?.prenom || '',
+          email: a.student?.email || a.etudiant?.email || '',
+          filiere: a.student?.filiere || a.etudiant?.filiere || '',
+          niveau: a.student?.niveau || a.etudiant?.niveau || '',
         },
-        {
-          id: 2,
-          etudiant: { nom: 'Bennani', prenom: 'Sarah', email: 'sarah.bennani@email.com', filiere: 'Design', niveau: 'Licence 3' },
-          offre: { titre: 'Designer UI/UX', id: 2 },
-          datePostulation: '2024-01-14',
-          statut: 'En attente',
-          message: 'Passionnée par le design d\'interfaces, je souhaite contribuer à vos projets.',
-          cv: 'cv_sarah_bennani.pdf'
+        offre: {
+          titre: a.offer?.description || a.offre?.titre || 'Offre',
+          id: a.offer?.id_off || a.offre?.id || null,
         },
-        {
-          id: 3,
-          etudiant: { nom: 'Tazi', prenom: 'Youssef', email: 'youssef.tazi@email.com', filiere: 'Informatique', niveau: 'Master 1' },
-          offre: { titre: 'Data Analyst', id: 3 },
-          datePostulation: '2024-01-13',
-          statut: 'Accepté',
-          message: 'Expert en analyse de données avec une expérience en Python et SQL.',
-          cv: 'cv_youssef_tazi.pdf'
-        }
-      ]
-      setApplications(mockApplications)
+        datePostulation: a.datePostulation || a.createdAt || a.date || null,
+        statut: mapBackendStatusToLabel(a.status || a.statut),
+        message: a.message || '',
+        cv: a.cvFileName || a.cv || null,
+      }))
+
+      setApplications(mapped)
       setLoading(false)
     } catch (error) {
       console.error('Error fetching applications:', error)
       setLoading(false)
+    }
+  }
+
+  const mapBackendStatusToLabel = (status) => {
+    if (!status) return 'En attente'
+    const s = status.toString().toLowerCase()
+    if (s === 'pending' || s === 'en_attente') return 'En attente'
+    if (s === 'accepted' || s === 'accepte' || s === 'accepté' || s === 'acceptée') return 'Accepté'
+    if (s === 'rejected' || s === 'refuse' || s === 'refusé') return 'Refusé'
+    return 'En attente'
+  }
+
+  const mapLabelToBackendStatus = (label) => {
+    switch (label) {
+      case 'Accepté':
+        return 'ACCEPTED'
+      case 'Refusé':
+        return 'REJECTED'
+      case 'En attente':
+      default:
+        return 'PENDING'
     }
   }
 
@@ -70,21 +83,26 @@ const ApplicationsManagement = () => {
     }
 
     if (searchTerm) {
+      const lower = searchTerm.toLowerCase()
       filtered = filtered.filter(app =>
-        app.etudiant.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        app.etudiant.prenom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        app.offre.titre.toLowerCase().includes(searchTerm.toLowerCase())
+        (app.etudiant.nom || '').toLowerCase().includes(lower) ||
+        (app.etudiant.prenom || '').toLowerCase().includes(lower) ||
+        (app.offre.titre || '').toLowerCase().includes(lower)
       )
     }
 
     setFilteredApplications(filtered)
   }
 
-  const handleStatusUpdate = async (applicationId, newStatus) => {
+  const handleStatusUpdate = async (applicationId, newLabelStatus) => {
     try {
-      // await axios.put(`/api/entreprise/candidatures/${applicationId}`, { statut: newStatus })
+      const backendStatus = mapLabelToBackendStatus(newLabelStatus)
+
+      // Adapter l'URL et le payload à ton backend
+      await axios.put(`/api/entreprise/candidatures/${applicationId}`, { status: backendStatus })
+
       setApplications(applications.map(app =>
-        app.id === applicationId ? { ...app, statut: newStatus } : app
+        app.id === applicationId ? { ...app, statut: newLabelStatus } : app
       ))
       setSelectedApplication(null)
     } catch (error) {
@@ -203,7 +221,11 @@ const ApplicationsManagement = () => {
                     </div>
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <Calendar className="h-4 w-4" />
-                      <span>Postulé le {new Date(application.datePostulation).toLocaleDateString('fr-FR')}</span>
+                      <span>
+                        Postulé le{' '}
+                        {application.datePostulation &&
+                          new Date(application.datePostulation).toLocaleDateString('fr-FR')}
+                      </span>
                     </div>
                     <div className="text-sm">
                       <span className="font-medium">Offre: </span>
@@ -234,6 +256,7 @@ const ApplicationsManagement = () => {
                     <button
                       className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                       title="Télécharger le CV"
+                      // À implémenter : téléchargement réel du CV via une URL backend
                     >
                       <Download className="h-5 w-5" />
                     </button>
@@ -283,10 +306,19 @@ const ApplicationsManagement = () => {
                 <div>
                   <h3 className="text-lg font-semibold mb-2">Étudiant</h3>
                   <div className="space-y-2 text-sm">
-                    <p><span className="font-medium">Nom:</span> {selectedApplication.etudiant.prenom} {selectedApplication.etudiant.nom}</p>
-                    <p><span className="font-medium">Email:</span> {selectedApplication.etudiant.email}</p>
-                    <p><span className="font-medium">Filière:</span> {selectedApplication.etudiant.filiere}</p>
-                    <p><span className="font-medium">Niveau:</span> {selectedApplication.etudiant.niveau}</p>
+                    <p>
+                      <span className="font-medium">Nom:</span>{' '}
+                      {selectedApplication.etudiant.prenom} {selectedApplication.etudiant.nom}
+                    </p>
+                    <p>
+                      <span className="font-medium">Email:</span> {selectedApplication.etudiant.email}
+                    </p>
+                    <p>
+                      <span className="font-medium">Filière:</span> {selectedApplication.etudiant.filiere}
+                    </p>
+                    <p>
+                      <span className="font-medium">Niveau:</span> {selectedApplication.etudiant.niveau}
+                    </p>
                   </div>
                 </div>
 

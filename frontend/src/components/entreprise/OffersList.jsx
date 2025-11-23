@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import axios from 'axios'
 import { Plus, Search, Edit, Trash2, Eye, Calendar, MapPin, Clock } from 'lucide-react'
 
+
+
 const OffersList = () => {
   const [offers, setOffers] = useState([])
   const [filteredOffers, setFilteredOffers] = useState([])
@@ -19,47 +21,26 @@ const OffersList = () => {
 
   const fetchOffers = async () => {
     try {
-      // Replace with actual API call
-      // const response = await axios.get('/api/entreprise/offres')
-      // setOffers(response.data)
-      
-      // Mock data
-      const mockOffers = [
-        {
-          id: 1,
-          titre: 'Développeur Full Stack',
-          description: 'Développement d\'applications web avec React et Node.js',
-          filiere: 'Informatique',
-          duree: '3 mois',
-          dateDebut: '2024-06-01',
-          ville: 'Casablanca',
-          nombreCandidatures: 12,
-          statut: 'Publié'
-        },
-        {
-          id: 2,
-          titre: 'Designer UI/UX',
-          description: 'Conception d\'interfaces utilisateur modernes',
-          filiere: 'Design',
-          duree: '4 mois',
-          dateDebut: '2024-07-01',
-          ville: 'Rabat',
-          nombreCandidatures: 8,
-          statut: 'Publié'
-        },
-        {
-          id: 3,
-          titre: 'Data Analyst',
-          description: 'Analyse de données et création de rapports',
-          filiere: 'Informatique',
-          duree: '6 mois',
-          dateDebut: '2024-05-15',
-          ville: 'Marrakech',
-          nombreCandidatures: 15,
-          statut: 'Publié'
-        }
-      ]
-      setOffers(mockOffers)
+      // Appel direct au backend 
+      const response = await axios.get('/api/offers')
+      const apiOffers = response.data || []
+      console.log('API offers depuis OffersList:', apiOffers)
+
+
+      const mapped = apiOffers.map(o => ({
+        id: o.id_off,
+        titre: o.description, // ajouter un champ titre distinct côté backend
+        description: o.description,
+        filiere: o.domain?.name || 'N/A',
+        duree: o.duree || '',
+        dateDebut: o.dateOff || null,
+        dateFin: o.dateEnd || null,
+        ville: o.ville || '',
+        nombreCandidatures: Array.isArray(o.applications) ? o.applications.length : 0,
+        statut: 'Publié'
+      }))
+
+      setOffers(mapped)
       setLoading(false)
     } catch (error) {
       console.error('Error fetching offers:', error)
@@ -72,11 +53,13 @@ const OffersList = () => {
       setFilteredOffers(offers)
       return
     }
-    
+
+    const lower = searchTerm.toLowerCase()
+
     const filtered = offers.filter(offer =>
-      offer.titre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      offer.filiere.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      offer.ville.toLowerCase().includes(searchTerm.toLowerCase())
+      (offer.titre || '').toLowerCase().includes(lower) ||
+      (offer.filiere || '').toLowerCase().includes(lower) ||
+      (offer.ville || '').toLowerCase().includes(lower)
     )
     setFilteredOffers(filtered)
   }
@@ -87,11 +70,20 @@ const OffersList = () => {
     }
 
     try {
-      // await axios.delete(`/api/entreprise/offres/${offerId}`)
+      await axios.delete(`/api/offers/${offerId}`)
       setOffers(offers.filter(offer => offer.id !== offerId))
     } catch (error) {
       console.error('Error deleting offer:', error)
       alert('Erreur lors de la suppression de l\'offre')
+    }
+  }
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return ''
+    try {
+      return new Date(dateStr).toLocaleDateString('fr-FR')
+    } catch {
+      return ''
     }
   }
 
@@ -116,7 +108,7 @@ const OffersList = () => {
         </Link>
       </div>
 
-      {/* Search bar */}
+      {/* Barre de recherche */}
       <div className="card">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -130,7 +122,7 @@ const OffersList = () => {
         </div>
       </div>
 
-      {/* Offers grid */}
+      {/* Grille des offres */}
       {filteredOffers.length === 0 ? (
         <div className="card text-center py-12">
           <p className="text-gray-500">Aucune offre trouvée</p>
@@ -151,8 +143,8 @@ const OffersList = () => {
                   </span>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-sm ${
-                  offer.statut === 'Publié' 
-                    ? 'bg-green-100 text-green-700' 
+                  offer.statut === 'Publié'
+                    ? 'bg-green-100 text-green-700'
                     : 'bg-gray-100 text-gray-700'
                 }`}>
                   {offer.statut}
@@ -172,7 +164,10 @@ const OffersList = () => {
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-600">
                   <Calendar className="h-4 w-4" />
-                  <span>Début: {new Date(offer.dateDebut).toLocaleDateString('fr-FR')}</span>
+                  <span>
+                    Début: {formatDate(offer.dateDebut)}
+                    {offer.dateFin && ` | Fin: ${formatDate(offer.dateFin)}`}
+                  </span>
                 </div>
               </div>
 
@@ -181,21 +176,21 @@ const OffersList = () => {
                   <span className="font-semibold text-gray-900">{offer.nombreCandidatures}</span>
                   <span className="text-gray-600"> candidature{offer.nombreCandidatures > 1 ? 's' : ''}</span>
                 </div>
-                
+
                 <div className="flex items-center gap-2">
-                  <button 
+                  <button
                     className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
                     title="Voir les détails"
                   >
                     <Eye className="h-5 w-5" />
                   </button>
-                  <button 
+                  <button
                     className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                     title="Modifier"
                   >
                     <Edit className="h-5 w-5" />
                   </button>
-                  <button 
+                  <button
                     onClick={() => handleDelete(offer.id)}
                     className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                     title="Supprimer"

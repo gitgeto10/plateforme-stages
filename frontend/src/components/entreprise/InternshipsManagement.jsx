@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import axios from 'axios'
-import { Search, MessageSquare, User, Calendar, MapPin, Send } from 'lucide-react'
+import { MessageSquare, User, Calendar, Send } from 'lucide-react'
 
 const InternshipsManagement = () => {
   const [internships, setInternships] = useState([])
@@ -15,15 +15,21 @@ const InternshipsManagement = () => {
 
   const fetchInternships = async () => {
     try {
-      // Replace with actual API call
-      // const response = await axios.get('/api/entreprise/stages')
+      // Plus tard : remplace par un vrai appel API
+      // const response = await axios.get('/api/internships')
       // setInternships(response.data)
-      
-      // Mock data
+
+      // Mock data pour l’instant (car pas de tables “internship” en base)
       const mockInternships = [
         {
           id: 1,
-          etudiant: { nom: 'Tazi', prenom: 'Youssef', email: 'youssef.tazi@email.com', filiere: 'Informatique', niveau: 'Master 1' },
+          etudiant: {
+            nom: 'Tazi',
+            prenom: 'Youssef',
+            email: 'youssef.tazi@email.com',
+            filiere: 'Informatique',
+            niveau: 'Master 1'
+          },
           offre: { titre: 'Data Analyst' },
           dateDebut: '2024-02-01',
           dateFin: '2024-07-31',
@@ -32,7 +38,13 @@ const InternshipsManagement = () => {
         },
         {
           id: 2,
-          etudiant: { nom: 'Bennani', prenom: 'Fatima', email: 'fatima.bennani@email.com', filiere: 'Design', niveau: 'Master 2' },
+          etudiant: {
+            nom: 'Bennani',
+            prenom: 'Fatima',
+            email: 'fatima.bennani@email.com',
+            filiere: 'Design',
+            niveau: 'Master 2'
+          },
           offre: { titre: 'Designer UI/UX' },
           dateDebut: '2024-01-15',
           dateFin: '2024-06-15',
@@ -41,7 +53,13 @@ const InternshipsManagement = () => {
         },
         {
           id: 3,
-          etudiant: { nom: 'Alami', prenom: 'Karim', email: 'karim.alami@email.com', filiere: 'Management', niveau: 'Licence 3' },
+          etudiant: {
+            nom: 'Alami',
+            prenom: 'Karim',
+            email: 'karim.alami@email.com',
+            filiere: 'Management',
+            niveau: 'Licence 3'
+          },
           offre: { titre: 'Assistant Marketing' },
           dateDebut: '2024-01-01',
           dateFin: '2024-04-30',
@@ -59,28 +77,30 @@ const InternshipsManagement = () => {
 
   const fetchMessages = async (internshipId) => {
     try {
-      // Replace with actual API call
-      // const response = await axios.get(`/api/entreprise/stages/${internshipId}/messages`)
+      // Plus tard : remplace par un vrai appel API
+      // const response = await axios.get(`/api/internships/${internshipId}/messages`)
       // setMessages(response.data)
-      
+
       // Mock data
       const mockMessages = [
         {
           id: 1,
           expediteur: 'etudiant',
-          contenu: 'Bonjour, j\'ai terminé la première phase du projet. Pourriez-vous me donner votre feedback?',
+          contenu:
+            "Bonjour, j'ai terminé la première phase du projet. Pourriez-vous me donner votre feedback?",
           date: '2024-01-20T10:30:00'
         },
         {
           id: 2,
           expediteur: 'entreprise',
-          contenu: 'Excellent travail! Quelques ajustements à faire sur la partie analyse. Je vous envoie mes commentaires détaillés par email.',
+          contenu:
+            "Excellent travail! Quelques ajustements à faire sur la partie analyse. Je vous envoie mes commentaires détaillés par email.",
           date: '2024-01-20T14:15:00'
         },
         {
           id: 3,
           expediteur: 'etudiant',
-          contenu: 'Merci pour vos retours. J\'ai effectué les modifications demandées.',
+          contenu: "Merci pour vos retours. J'ai effectué les modifications demandées.",
           date: '2024-01-21T09:00:00'
         }
       ]
@@ -100,7 +120,9 @@ const InternshipsManagement = () => {
     if (!newMessage.trim()) return
 
     try {
-      // await axios.post(`/api/entreprise/stages/${selectedInternship.id}/messages`, { contenu: newMessage })
+      // Plus tard : POST vers le backend
+      // await axios.post(`/api/internships/${selectedInternship.id}/messages`, { contenu: newMessage })
+
       const newMsg = {
         id: messages.length + 1,
         expediteur: 'entreprise',
@@ -111,7 +133,7 @@ const InternshipsManagement = () => {
       setNewMessage('')
     } catch (error) {
       console.error('Error sending message:', error)
-      alert('Erreur lors de l\'envoi du message')
+      alert("Erreur lors de l'envoi du message")
     }
   }
 
@@ -157,7 +179,7 @@ const InternshipsManagement = () => {
                       <p className="text-xs text-gray-600 truncate">{internship.offre.titre}</p>
                     </div>
                   </div>
-                  
+
                   <div className="mt-3">
                     <div className="flex justify-between text-xs text-gray-600 mb-1">
                       <span>Progression</span>
@@ -193,12 +215,13 @@ const InternshipsManagement = () => {
                     <p className="text-sm text-gray-600">{selectedInternship.offre.titre}</p>
                   </div>
                 </div>
-                
+
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div className="flex items-center gap-2 text-gray-600">
                     <Calendar className="h-4 w-4" />
                     <span>
-                      {new Date(selectedInternship.dateDebut).toLocaleDateString('fr-FR')} - {new Date(selectedInternship.dateFin).toLocaleDateString('fr-FR')}
+                      {new Date(selectedInternship.dateDebut).toLocaleDateString('fr-FR')} -{' '}
+                      {new Date(selectedInternship.dateFin).toLocaleDateString('fr-FR')}
                     </span>
                   </div>
                   <div>
@@ -214,7 +237,9 @@ const InternshipsManagement = () => {
                 {messages.map((message) => (
                   <div
                     key={message.id}
-                    className={`flex ${message.expediteur === 'entreprise' ? 'justify-end' : 'justify-start'}`}
+                    className={`flex ${
+                      message.expediteur === 'entreprise' ? 'justify-end' : 'justify-start'
+                    }`}
                   >
                     <div
                       className={`max-w-[70%] rounded-lg p-3 ${
@@ -226,7 +251,9 @@ const InternshipsManagement = () => {
                       <p className="text-sm">{message.contenu}</p>
                       <p
                         className={`text-xs mt-1 ${
-                          message.expediteur === 'entreprise' ? 'text-primary-100' : 'text-gray-500'
+                          message.expediteur === 'entreprise'
+                            ? 'text-primary-100'
+                            : 'text-gray-500'
                         }`}
                       >
                         {new Date(message.date).toLocaleString('fr-FR', {

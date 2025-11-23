@@ -8,9 +8,10 @@ package com.stageplatform.service.offer;
  *
  * @author pc
  */
-import com.stageplatform.model.Offer;
 import java.util.List;
 import java.util.Optional;
+
+import com.stageplatform.model.Offer;
 
 public interface OfferService {
     List<Offer> getAllOffers();

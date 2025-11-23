@@ -17,8 +17,15 @@ public class Offer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id_off;
 
-    @Temporal(TemporalType.DATE)
+    // date de début d'offre (colonne dateOff)
+   @Temporal(TemporalType.DATE)
+   @Column(name = "date_debut")
     private Date dateOff;
+
+    // date de fin d'offre (colonne date_off)
+    @Temporal(TemporalType.DATE)
+    @Column(name = "date_off")
+    private Date dateEnd;
 
     private String description;
     private String ville;
@@ -40,8 +47,9 @@ public class Offer {
 
     public Offer() {}
 
-    public Offer(Date dateOff, String description, String ville, String duree) {
+    public Offer(Date dateOff, Date dateEnd, String description, String ville, String duree) {
         this.dateOff = dateOff;
+        this.dateEnd = dateEnd;
         this.description = description;
         this.ville = ville;
         this.duree = duree;
@@ -53,6 +61,9 @@ public class Offer {
 
     public Date getDateOff() { return dateOff; }
     public void setDateOff(Date dateOff) { this.dateOff = dateOff; }
+
+    public Date getDateEnd() { return dateEnd; }
+    public void setDateEnd(Date dateEnd) { this.dateEnd = dateEnd; }
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }

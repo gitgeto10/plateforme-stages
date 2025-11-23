@@ -1,13 +1,13 @@
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { LogIn, Mail, Lock, AlertCircle } from 'lucide-react'
+import { LogIn, User as UserIcon, Lock, AlertCircle } from 'lucide-react'
 
 const Login = () => {
   const navigate = useNavigate()
-  const { login, user, mockLogin } = useAuth()
+  const { login, user } = useAuth()
   const [formData, setFormData] = useState({
-    email: '',
+    login: '',
     password: ''
   })
   const [error, setError] = useState('')
@@ -43,23 +43,18 @@ const Login = () => {
     e.preventDefault()
     setError('')
 
-    if (!formData.email || !formData.password) {
+    if (!formData.login || !formData.password) {
       setError('Veuillez remplir tous les champs')
       return
     }
 
     setLoading(true)
-    const result = await login(formData.email, formData.password)
+    const result = await login(formData.login, formData.password)
     setLoading(false)
 
     if (!result.success) {
       setError(result.message)
     }
-  }
-
-  const handleDemoLogin = (role) => {
-    setError('')
-    mockLogin(role)
   }
 
   return (
@@ -87,22 +82,21 @@ const Login = () => {
 
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                Adresse email
+              <label htmlFor="login" className="block text-sm font-medium text-gray-700 mb-2">
+                Identifiant (login)
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
+                  <UserIcon className="h-5 w-5 text-gray-400" />
                 </div>
                 <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
+                  id="login"
+                  name="login"
+                  type="text"
                   required
                   className="input-field pl-10"
-                  placeholder="exemple@email.com"
-                  value={formData.email}
+                  placeholder="ex: jdoe"
+                  value={formData.login}
                   onChange={handleChange}
                 />
               </div>
@@ -189,41 +183,7 @@ const Login = () => {
             </div>
           </div>
 
-          {/* Demo Mode - Quick Access */}
-          <div className="mt-8">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">Mode Démo - Accès Rapide</span>
-              </div>
-            </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-3">
-              <button
-                onClick={() => handleDemoLogin('ADMIN')}
-                className="w-full py-2 px-4 border border-blue-300 rounded-lg shadow-sm text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors duration-200"
-              >
-                👨‍💼 Accès Admin
-              </button>
-              <button
-                onClick={() => handleDemoLogin('ETUDIANT')}
-                className="w-full py-2 px-4 border border-green-300 rounded-lg shadow-sm text-sm font-medium text-green-700 bg-green-50 hover:bg-green-100 transition-colors duration-200"
-              >
-                🎓 Accès Étudiant
-              </button>
-              <button
-                onClick={() => handleDemoLogin('ENTREPRISE')}
-                className="w-full py-2 px-4 border border-purple-300 rounded-lg shadow-sm text-sm font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 transition-colors duration-200"
-              >
-                🏢 Accès Entreprise
-              </button>
-            </div>
-            <p className="mt-3 text-xs text-center text-gray-500">
-              ⚠️ Mode développement - Pas de connexion backend requise
-            </p>
-          </div>
         </div>
       </div>
     </div>

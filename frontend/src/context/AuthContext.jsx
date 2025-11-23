@@ -20,18 +20,26 @@ export const AuthProvider = ({ children }) => {
     if (storedUser) {
       const parsedUser = JSON.parse(storedUser)
       setUser(parsedUser)
-      axios.defaults.headers.common['Authorization'] = `Bearer ${parsedUser.token}`
     }
     setLoading(false)
   }, [])
 
-  const login = async (email, password) => {
+  const login = async (login, password) => {
     try {
-      const response = await axios.post('/api/auth/login', { email, password })
-      const userData = response.data
+      const response = await axios.post('/api/auth/login', { login, password })
+      const data = response.data
+      if (!data?.success) {
+        return { success: false, message: data?.message || 'Erreur de connexion' }
+      }
+      const normalizedRole = data.role ? data.role.toUpperCase() : null
+      const userData = {
+        id: data.userId,
+        login: data.login,
+        role: normalizedRole,
+        accountId: data.accountId
+      }
       setUser(userData)
       localStorage.setItem('user', JSON.stringify(userData))
-      axios.defaults.headers.common['Authorization'] = `Bearer ${userData.token}`
       return { success: true }
     } catch (error) {
       return { 
@@ -56,43 +64,6 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setUser(null)
     localStorage.removeItem('user')
-    delete axios.defaults.headers.common['Authorization']
-  }
-
-  // DEV MODE: Mock login for testing without backend
-  const mockLogin = (role) => {
-    const mockUsers = {
-      ADMIN: {
-        id: 1,
-        name: 'Admin Demo',
-        email: 'admin@demo.com',
-        role: 'ADMIN',
-        token: 'mock-token-admin'
-      },
-      ETUDIANT: {
-        id: 2,
-        name: 'Étudiant Demo',
-        email: 'etudiant@demo.com',
-        role: 'ETUDIANT',
-        token: 'mock-token-etudiant'
-      },
-      ENTREPRISE: {
-        id: 3,
-        name: 'Entreprise Demo',
-        email: 'entreprise@demo.com',
-        role: 'ENTREPRISE',
-        token: 'mock-token-entreprise'
-      }
-    }
-
-    const userData = mockUsers[role]
-    if (userData) {
-      setUser(userData)
-      localStorage.setItem('user', JSON.stringify(userData))
-      axios.defaults.headers.common['Authorization'] = `Bearer ${userData.token}`
-      return { success: true }
-    }
-    return { success: false, message: 'Invalid role' }
   }
 
   const value = {
@@ -100,7 +71,6 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
-    mockLogin,
     loading
   }
 

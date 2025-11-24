@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
 import axios from 'axios'
+import { Link, useNavigate } from 'react-router-dom'
 import { Plus, Search, Edit, Trash2, Eye, Calendar, MapPin, Clock } from 'lucide-react'
 
 
@@ -10,6 +10,8 @@ const OffersList = () => {
   const [filteredOffers, setFilteredOffers] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
   const [loading, setLoading] = useState(true)
+  const navigate = useNavigate()
+
 
   useEffect(() => {
     fetchOffers()
@@ -29,7 +31,7 @@ const OffersList = () => {
 
       const mapped = apiOffers.map(o => ({
         id: o.id_off,
-        titre: o.description, // ajouter un champ titre distinct côté backend
+        titre: o.titre , 
         description: o.description,
         filiere: o.domain?.name || 'N/A',
         duree: o.duree || '',
@@ -41,6 +43,7 @@ const OffersList = () => {
       }))
 
       setOffers(mapped)
+      setFilteredOffers(mapped)
       setLoading(false)
     } catch (error) {
       console.error('Error fetching offers:', error)
@@ -77,6 +80,13 @@ const OffersList = () => {
       alert('Erreur lors de la suppression de l\'offre')
     }
   }
+  const handleView = (offerId) => {
+  navigate(`/entreprise/offres/${offerId}`)
+}
+
+   const handleEdit = (offerId) => {
+   navigate(`/entreprise/offres/${offerId}/modifier`)
+}
 
   const formatDate = (dateStr) => {
     if (!dateStr) return ''
@@ -179,17 +189,20 @@ const OffersList = () => {
 
                 <div className="flex items-center gap-2">
                   <button
+                    onClick={() => handleView(offer.id)}
                     className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
                     title="Voir les détails"
                   >
-                    <Eye className="h-5 w-5" />
+                   <Eye className="h-5 w-5" />
                   </button>
+
                   <button
+                    onClick={() => handleEdit(offer.id)}
                     className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                     title="Modifier"
                   >
                     <Edit className="h-5 w-5" />
-                  </button>
+                   </button>
                   <button
                     onClick={() => handleDelete(offer.id)}
                     className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"

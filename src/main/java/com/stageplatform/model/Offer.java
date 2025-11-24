@@ -26,11 +26,19 @@ public class Offer {
     @Temporal(TemporalType.DATE)
     @Column(name = "date_off")
     private Date dateEnd;
-
+    private String titre; 
     private String description;
     private String ville;
     private String duree;
-
+    private String filiere;
+    @Lob
+    private String competences;
+    private String adresse;
+    private String remuneration;
+    @Column(name = "nombre_places")
+    private Integer nombrePlaces;
+    @Column(name = "type_stage")
+    private String typeStage;
     // Relation : une offre est créée par un seul compte
     @ManyToOne
     @JoinColumn(name = "creator_id")
@@ -58,7 +66,8 @@ public class Offer {
     // Getters & Setters
     public Long getId_off() { return id_off; }
     public void setId_off(Long id_off) { this.id_off = id_off; }
-
+    public String getTitre() { return titre; }
+    public void setTitre(String titre) { this.titre = titre; }
     public Date getDateOff() { return dateOff; }
     public void setDateOff(Date dateOff) { this.dateOff = dateOff; }
 
@@ -82,4 +91,21 @@ public class Offer {
 
     public List<Application> getApplications() { return applications; }
     public void setApplications(List<Application> applications) { this.applications = applications; }
+    public String getFiliere() { return filiere; }
+    public void setFiliere(String filiere) { this.filiere = filiere; }
+
+    public String getCompetences() { return competences; }
+    public void setCompetences(String competences) { this.competences = competences; }
+
+    public String getAdresse() { return adresse; }
+    public void setAdresse(String adresse) { this.adresse = adresse; }
+
+    public String getRemuneration() { return remuneration; }
+    public void setRemuneration(String remuneration) { this.remuneration = remuneration; }
+
+    public Integer getNombrePlaces() { return nombrePlaces; }
+    public void setNombrePlaces(Integer nombrePlaces) { this.nombrePlaces = nombrePlaces; }
+
+    public String getTypeStage() { return typeStage; }
+    public void setTypeStage(String typeStage) { this.typeStage = typeStage; }
 }

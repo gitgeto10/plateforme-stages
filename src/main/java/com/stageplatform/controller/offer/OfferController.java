@@ -1,52 +1,42 @@
 package com.stageplatform.controller.offer;
 
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.stageplatform.model.Offer;
+import com.stageplatform.dto.offer.OfferDTO;
 import com.stageplatform.service.offer.OfferService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/offers")
-@CrossOrigin(origins = "*") // pour autoriser le frontend à accéder à l'API
+@CrossOrigin(origins = "*")
 public class OfferController {
 
     @Autowired
     private OfferService offerService;
 
-    // GET ALL
+    // GET ALL (renvoie DTO)
     @GetMapping
-    public List<Offer> getAllOffers() {
-        return offerService.getAllOffers();
+    public List<OfferDTO> getAllOffers() {
+        return offerService.getAllOffersDto();
     }
 
-    // GET BY ID
+    // GET BY ID (DTO)
     @GetMapping("/{id}")
-    public Optional<Offer> getOfferById(@PathVariable("id") Long id) {
-        return offerService.getOfferById(id);
+    public OfferDTO getOfferById(@PathVariable("id") Long id) {
+        return offerService.getOfferDtoById(id);
     }
 
-    // CREATE
+    // CREATE (DTO en entrée/sortie)
     @PostMapping
-    public Offer createOffer(@RequestBody Offer offer) {
-        return offerService.createOffer(offer);
+    public OfferDTO createOffer(@RequestBody OfferDTO dto) {
+        return offerService.createOfferFromDto(dto);
     }
 
     // UPDATE
     @PutMapping("/{id}")
-    public Offer updateOffer(@PathVariable("id") Long id, @RequestBody Offer offer) {
-        return offerService.updateOffer(id, offer);
+    public OfferDTO updateOffer(@PathVariable("id") Long id, @RequestBody OfferDTO dto) {
+        return offerService.updateOfferFromDto(id, dto);
     }
 
     // DELETE

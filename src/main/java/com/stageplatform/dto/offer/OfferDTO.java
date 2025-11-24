@@ -1,43 +1,35 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.stageplatform.dto.offer;
-
-/**
- *
- * @author pc
- */
 
 import java.util.Date;
 
 public class OfferDTO {
     private Long id_off;
     private Date dateOff;
+    private Date dateEnd;
+    private String titre;  
     private String description;
     private String ville;
     private String duree;
     private Long creatorId;
     private Long domainId;
+    private String filiere;
+    private String competences;
+    private String adresse;
+    private String remuneration;
+    private Integer nombrePlaces;
+    private String typeStage;
 
     public OfferDTO() {}
 
-    public OfferDTO(Long id_off, Date dateOff, String description, String ville, String duree, Long creatorId, Long domainId) {
-        this.id_off = id_off;
-        this.dateOff = dateOff;
-        this.description = description;
-        this.ville = ville;
-        this.duree = duree;
-        this.creatorId = creatorId;
-        this.domainId = domainId;
-    }
-
-    // Getters & Setters
     public Long getId_off() { return id_off; }
     public void setId_off(Long id_off) { this.id_off = id_off; }
-
+    public String getTitre() { return titre; }
+    public void setTitre(String titre) { this.titre = titre; }
     public Date getDateOff() { return dateOff; }
     public void setDateOff(Date dateOff) { this.dateOff = dateOff; }
+
+    public Date getDateEnd() { return dateEnd; }
+    public void setDateEnd(Date dateEnd) { this.dateEnd = dateEnd; }
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
@@ -53,4 +45,21 @@ public class OfferDTO {
 
     public Long getDomainId() { return domainId; }
     public void setDomainId(Long domainId) { this.domainId = domainId; }
+     public String getFiliere() { return filiere; }
+    public void setFiliere(String filiere) { this.filiere = filiere; }
+
+    public String getCompetences() { return competences; }
+    public void setCompetences(String competences) { this.competences = competences; }
+
+    public String getAdresse() { return adresse; }
+    public void setAdresse(String adresse) { this.adresse = adresse; }
+
+    public String getRemuneration() { return remuneration; }
+    public void setRemuneration(String remuneration) { this.remuneration = remuneration; }
+
+    public Integer getNombrePlaces() { return nombrePlaces; }
+    public void setNombrePlaces(Integer nombrePlaces) { this.nombrePlaces = nombrePlaces; }
+
+    public String getTypeStage() { return typeStage; }
+    public void setTypeStage(String typeStage) { this.typeStage = typeStage; }
 }

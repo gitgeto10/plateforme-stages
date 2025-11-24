@@ -16,6 +16,8 @@ import OffersList from '../components/entreprise/OffersList'
 import CreateOffer from '../components/entreprise/CreateOffer'
 import ApplicationsManagement from '../components/entreprise/ApplicationsManagement'
 import InternshipsManagement from '../components/entreprise/InternshipsManagement'
+import OfferDetails from '../components/entreprise/OfferDetails'
+import OfferEdit from '../components/entreprise/OfferEdit'
 
 const EntrepriseDashboard = () => {
   const { user, logout } = useAuth()
@@ -98,6 +100,8 @@ const EntrepriseDashboard = () => {
             <Route index element={<DashboardOverview />} />
             <Route path="offres" element={<OffersList />} />
             <Route path="offres/nouvelle" element={<CreateOffer />} />
+            <Route path="offres/:id" element={<OfferDetails />} />
+            <Route path="offres/:id/modifier" element={<OfferEdit />} />
             <Route path="candidatures" element={<ApplicationsManagement />} />
             <Route path="stages" element={<InternshipsManagement />} />
           </Routes>

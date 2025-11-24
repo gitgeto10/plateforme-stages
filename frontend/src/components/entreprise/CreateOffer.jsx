@@ -53,11 +53,18 @@ const CreateOffer = () => {
       try {
        // Adapter les champs du formulaire à ton entité Offer (backend)
         const payload = {
+          titre: formData.titre || null,
           dateOff: formData.dateDebut,
           dateEnd: formData.dateFin || null,
-          description: formData.description || formData.titre,
-         ville: formData.ville,
-      duree: formData.duree
+          description: formData.description ,
+          ville: formData.ville,
+          duree: formData.duree,
+          filiere: formData.filiere,
+          competences: formData.competences,
+          adresse: formData.adresse,
+          remuneration: formData.remuneration,
+          nombrePlaces: Number(formData.nombrePlaces || 0),
+          typeStage: formData.typeStage
       // plus tard: creator, domain...
        // creator: { id_acc: ... },
       // domain: { id: ... }

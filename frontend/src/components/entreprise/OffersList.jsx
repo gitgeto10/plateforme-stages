@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import axios from 'axios'
 import { Link, useNavigate } from 'react-router-dom'
 import { Plus, Search, Edit, Trash2, Eye, Calendar, MapPin, Clock } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
 
 
 
@@ -11,11 +12,20 @@ const OffersList = () => {
   const [searchTerm, setSearchTerm] = useState('')
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
+  const { user } = useAuth()
 
 
   useEffect(() => {
+    if (!user) {
+      // if not logged, nothing to show for enterprise
+      setOffers([])
+      setFilteredOffers([])
+      setLoading(false)
+      return
+    }
+
     fetchOffers()
-  }, [])
+  }, [user])
 
   useEffect(() => {
     filterOffers()
@@ -23,22 +33,20 @@ const OffersList = () => {
 
   const fetchOffers = async () => {
     try {
-      // Appel direct au backend 
-      const response = await axios.get('/api/offers')
+      // Appel au backend pour récupérer uniquement les offres du compte connecté
+      const response = await axios.get(`/api/offers/creator/${user.accountId}`)
       const apiOffers = response.data || []
-      console.log('API offers depuis OffersList:', apiOffers)
-
 
       const mapped = apiOffers.map(o => ({
         id: o.id_off,
         titre: o.titre , 
         description: o.description,
-        filiere: o.domain?.name || 'N/A',
+        filiere: o.filiere || 'N/A',
         duree: o.duree || '',
         dateDebut: o.dateOff || null,
         dateFin: o.dateEnd || null,
         ville: o.ville || '',
-        nombreCandidatures: Array.isArray(o.applications) ? o.applications.length : 0,
+        nombreCandidatures: 0, 
         statut: 'Publié'
       }))
 

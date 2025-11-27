@@ -2,9 +2,11 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
 
 const CreateOffer = () => {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [formData, setFormData] = useState({
     titre: '',
     description: '',
@@ -51,12 +53,24 @@ const CreateOffer = () => {
 
       setLoading(true)
       try {
-       // Adapter les champs du formulaire à ton entité Offer (backend) 
+       // Mapping filière -> domain id (adapter les ids selon  DB)
+        const domainMap = {
+          'Informatique': 1,
+          'Genie Civil': 2,
+          'Genie Electrique': 3,
+          'Management': 4,
+          'Finance': 5,
+          'Marketing': 6,
+          'Design': 7
+        }
+
+        // Adapter les champs du formulaire à l'entité Offer (backend)
+        // Envoi des champs `creatorId` et `domainId` (correspondent à OfferDTO)
         const payload = {
           titre: formData.titre || null,
           dateOff: formData.dateDebut,
           dateEnd: formData.dateFin || null,
-          description: formData.description ,
+          description: formData.description,
           ville: formData.ville,
           duree: formData.duree,
           filiere: formData.filiere,
@@ -65,9 +79,9 @@ const CreateOffer = () => {
           remuneration: formData.remuneration,
           nombrePlaces: Number(formData.nombrePlaces || 0),
           typeStage: formData.typeStage,
-          creator: { id_acc: null },
-          domain: { id: null }
-    }
+          creatorId: user?.accountId || null,
+          domainId: formData.filiere ? domainMap[formData.filiere] : null
+        }
 
      await axios.post('/api/offers', payload)
 

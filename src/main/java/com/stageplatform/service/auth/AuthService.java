@@ -2,6 +2,7 @@
 package com.stageplatform.service.auth;
 
 import com.stageplatform.dto.auth.LoginRequest;
+import com.stageplatform.dto.auth.LoginResponse;
 import com.stageplatform.model.Account;
 import com.stageplatform.repository.account.AccountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,14 +17,21 @@ public class AuthService {
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public boolean login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request) {
         Account account = accountRepository.findByLogin(request.getLogin());
 
         if (account == null) {
-            return false; // login inexistant
+            return new LoginResponse(false, "Identifiants invalides", null, null, null, null);
         }
 
-        // Vérifie si le mot de passe correspond
-        return passwordEncoder.matches(request.getPassword(), account.getPassword());
+        boolean match = passwordEncoder.matches(request.getPassword(), account.getPassword());
+        if (!match) {
+            return new LoginResponse(false, "Identifiants invalides", null, null, null, null);
+        }
+
+        Long userId = account.getUser() != null ? account.getUser().getId() : null;
+        String role = account.getRole() != null ? account.getRole().getName() : null;
+        Long accountId = account.getId_acc();
+        return new LoginResponse(true, "Connexion réussie", userId, account.getLogin(), role, accountId);
     }
 }

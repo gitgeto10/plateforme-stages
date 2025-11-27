@@ -1,5 +1,6 @@
 package com.stageplatform.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.List;
 
@@ -24,6 +25,7 @@ public class User {
 
     // Relation : un user peut avoir plusieurs comptes
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Account> accounts;
 
     public User() {}

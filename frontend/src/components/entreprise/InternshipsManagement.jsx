@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react'
 import axios from 'axios'
 import { MessageSquare, User, Calendar, Send } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
 
 const InternshipsManagement = () => {
+  const { user } = useAuth()
   const [internships, setInternships] = useState([])
   const [selectedInternship, setSelectedInternship] = useState(null)
   const [messages, setMessages] = useState([])
@@ -10,99 +12,43 @@ const InternshipsManagement = () => {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetchInternships()
-  }, [])
+    if (user) {
+      fetchInternships()
+    }
+  }, [user])
 
   const fetchInternships = async () => {
     try {
-      // Plus tard : remplace par un vrai appel API
-      // const response = await axios.get('/api/internships')
-      // setInternships(response.data)
-
-      // Mock data pour l’instant (car pas de tables “internship” en base)
+      const response = await axios.get(`/api/internships/creator/${user.accountId}`)
+      console.log('Internships fetched:', response.data)
+      setInternships(response.data || [])
+      setLoading(false)
+    } catch (error) {
+      console.error('Error fetching internships:', error)
+      console.log('Using mock data (API endpoint not yet implemented)')
+      
       const mockInternships = [
         {
           id: 1,
-          etudiant: {
-            nom: 'Tazi',
-            prenom: 'Youssef',
-            email: 'youssef.tazi@email.com',
-            filiere: 'Informatique',
-            niveau: 'Master 1'
-          },
+          etudiant: { nom: 'Tazi', prenom: 'Youssef', email: 'youssef.tazi@email.com', filiere: 'Informatique', niveau: 'Master 1' },
           offre: { titre: 'Data Analyst' },
           dateDebut: '2024-02-01',
           dateFin: '2024-07-31',
           statut: 'En cours',
           progression: 45
-        },
-        {
-          id: 2,
-          etudiant: {
-            nom: 'Bennani',
-            prenom: 'Fatima',
-            email: 'fatima.bennani@email.com',
-            filiere: 'Design',
-            niveau: 'Master 2'
-          },
-          offre: { titre: 'Designer UI/UX' },
-          dateDebut: '2024-01-15',
-          dateFin: '2024-06-15',
-          statut: 'En cours',
-          progression: 60
-        },
-        {
-          id: 3,
-          etudiant: {
-            nom: 'Alami',
-            prenom: 'Karim',
-            email: 'karim.alami@email.com',
-            filiere: 'Management',
-            niveau: 'Licence 3'
-          },
-          offre: { titre: 'Assistant Marketing' },
-          dateDebut: '2024-01-01',
-          dateFin: '2024-04-30',
-          statut: 'En cours',
-          progression: 75
         }
       ]
       setInternships(mockInternships)
-      setLoading(false)
-    } catch (error) {
-      console.error('Error fetching internships:', error)
       setLoading(false)
     }
   }
 
   const fetchMessages = async (internshipId) => {
     try {
-      // Plus tard : remplace par un vrai appel API
-      // const response = await axios.get(`/api/internships/${internshipId}/messages`)
-      // setMessages(response.data)
-
-      // Mock data
       const mockMessages = [
-        {
-          id: 1,
-          expediteur: 'etudiant',
-          contenu:
-            "Bonjour, j'ai terminé la première phase du projet. Pourriez-vous me donner votre feedback?",
-          date: '2024-01-20T10:30:00'
-        },
-        {
-          id: 2,
-          expediteur: 'entreprise',
-          contenu:
-            "Excellent travail! Quelques ajustements à faire sur la partie analyse. Je vous envoie mes commentaires détaillés par email.",
-          date: '2024-01-20T14:15:00'
-        },
-        {
-          id: 3,
-          expediteur: 'etudiant',
-          contenu: "Merci pour vos retours. J'ai effectué les modifications demandées.",
-          date: '2024-01-21T09:00:00'
-        }
+        { id: 1, expediteur: 'etudiant', contenu: "Bonjour, j'ai terminé la première phase du projet. Pourriez-vous me donner votre feedback?", date: '2024-01-20T10:30:00' },
+        { id: 2, expediteur: 'entreprise', contenu: "Excellent travail! Quelques ajustements à faire sur la partie analyse. Je vous envoie mes commentaires détaillés par email.", date: '2024-01-20T14:15:00' },
+        { id: 3, expediteur: 'etudiant', contenu: "Merci pour vos retours. J'ai effectué les modifications demandées.", date: '2024-01-21T09:00:00' }
       ]
       setMessages(mockMessages)
     } catch (error) {
@@ -120,9 +66,6 @@ const InternshipsManagement = () => {
     if (!newMessage.trim()) return
 
     try {
-      // Plus tard : POST vers le backend
-      // await axios.post(`/api/internships/${selectedInternship.id}/messages`, { contenu: newMessage })
-
       const newMsg = {
         id: messages.length + 1,
         expediteur: 'entreprise',
@@ -153,7 +96,6 @@ const InternshipsManagement = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Internships list */}
         <div className="lg:col-span-1 space-y-4">
           <div className="card">
             <h3 className="text-lg font-semibold mb-4">Stagiaires ({internships.length})</h3>
@@ -179,17 +121,13 @@ const InternshipsManagement = () => {
                       <p className="text-xs text-gray-600 truncate">{internship.offre.titre}</p>
                     </div>
                   </div>
-
                   <div className="mt-3">
                     <div className="flex justify-between text-xs text-gray-600 mb-1">
                       <span>Progression</span>
                       <span>{internship.progression}%</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div
-                        className="bg-primary-600 h-2 rounded-full transition-all"
-                        style={{ width: `${internship.progression}%` }}
-                      ></div>
+                      <div className="bg-primary-600 h-2 rounded-full transition-all" style={{ width: `${internship.progression}%` }}></div>
                     </div>
                   </div>
                 </div>
@@ -198,11 +136,9 @@ const InternshipsManagement = () => {
           </div>
         </div>
 
-        {/* Chat interface */}
         <div className="lg:col-span-2">
           {selectedInternship ? (
             <div className="card h-[600px] flex flex-col">
-              {/* Header */}
               <div className="pb-4 border-b">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="h-12 w-12 bg-primary-100 rounded-full flex items-center justify-center">
@@ -215,13 +151,11 @@ const InternshipsManagement = () => {
                     <p className="text-sm text-gray-600">{selectedInternship.offre.titre}</p>
                   </div>
                 </div>
-
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div className="flex items-center gap-2 text-gray-600">
                     <Calendar className="h-4 w-4" />
                     <span>
-                      {new Date(selectedInternship.dateDebut).toLocaleDateString('fr-FR')} -{' '}
-                      {new Date(selectedInternship.dateFin).toLocaleDateString('fr-FR')}
+                      {new Date(selectedInternship.dateDebut).toLocaleDateString('fr-FR')} - {new Date(selectedInternship.dateFin).toLocaleDateString('fr-FR')}
                     </span>
                   </div>
                   <div>
@@ -232,43 +166,19 @@ const InternshipsManagement = () => {
                 </div>
               </div>
 
-              {/* Messages */}
               <div className="flex-1 overflow-y-auto py-4 space-y-4">
                 {messages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={`flex ${
-                      message.expediteur === 'entreprise' ? 'justify-end' : 'justify-start'
-                    }`}
-                  >
-                    <div
-                      className={`max-w-[70%] rounded-lg p-3 ${
-                        message.expediteur === 'entreprise'
-                          ? 'bg-primary-600 text-white'
-                          : 'bg-gray-100 text-gray-900'
-                      }`}
-                    >
+                  <div key={message.id} className={`flex ${message.expediteur === 'entreprise' ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-[70%] rounded-lg p-3 ${message.expediteur === 'entreprise' ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-900'}`}>
                       <p className="text-sm">{message.contenu}</p>
-                      <p
-                        className={`text-xs mt-1 ${
-                          message.expediteur === 'entreprise'
-                            ? 'text-primary-100'
-                            : 'text-gray-500'
-                        }`}
-                      >
-                        {new Date(message.date).toLocaleString('fr-FR', {
-                          day: '2-digit',
-                          month: '2-digit',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
+                      <p className={`text-xs mt-1 ${message.expediteur === 'entreprise' ? 'text-primary-100' : 'text-gray-500'}`}>
+                        {new Date(message.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* Message input */}
               <form onSubmit={handleSendMessage} className="pt-4 border-t">
                 <div className="flex gap-2">
                   <input
@@ -278,11 +188,7 @@ const InternshipsManagement = () => {
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                   />
-                  <button
-                    type="submit"
-                    disabled={!newMessage.trim()}
-                    className="btn-primary flex items-center gap-2"
-                  >
+                  <button type="submit" disabled={!newMessage.trim()} className="btn-primary flex items-center gap-2">
                     <Send className="h-5 w-5" />
                     Envoyer
                   </button>

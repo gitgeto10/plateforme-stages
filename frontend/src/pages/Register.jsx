@@ -1,25 +1,47 @@
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { UserPlus, Mail, Lock, User, Building2, Phone, AlertCircle, CheckCircle } from 'lucide-react'
+import { UserPlus, Mail, Lock, User, Phone, AlertCircle, CheckCircle, MapPin } from 'lucide-react'
 
 const Register = () => {
   const navigate = useNavigate()
   const { register } = useAuth()
+
+  const roleOptions = [
+    { id: 1, label: 'Étudiant' },
+    { id: 3, label: 'Entreprise' }
+  ]
+
+  const domainOptions = [
+    { id: 2, label: 'Informatique' },
+    { id: 3, label: 'Finance' },
+    { id: 4, label: 'Marketing' },
+    { id: 5, label: 'Ressources Humaines' }
+  ]
+
+  const diplomaOptionsStudent = [
+    { value: 'Licence', label: 'Licence' },
+    { value: 'Master', label: 'Master' },
+    { value: 'Doctorat', label: 'Doctorat' }
+  ]
+
+  const diplomaOptionsEntreprise = [
+    { value: 'Responsable RH', label: 'Responsable RH' },
+    { value: 'Responsable stages', label: 'Responsable stages' },
+    { value: 'Manager', label: 'Manager' }
+  ]
+
   const [formData, setFormData] = useState({
-    nom: '',
-    prenom: '',
-    email: '',
-    telephone: '',
+    name: '',
+    city: '',
+    diplomat: '',
+    emailAddress: '',
+    phoneNumber: '',
+    login: '',
     password: '',
     confirmPassword: '',
-    role: 'ETUDIANT',
-    // Champs spécifiques entreprise
-    nomEntreprise: '',
-    secteurActivite: '',
-    // Champs spécifiques étudiant
-    filiere: '',
-    niveau: ''
+    roleId: '',
+    domainId: ''
   })
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
@@ -34,13 +56,13 @@ const Register = () => {
   }
 
   const validateForm = () => {
-    if (!formData.nom || !formData.prenom || !formData.email || !formData.password) {
-      setError('Veuillez remplir tous les champs obligatoires')
+    if (!formData.name || !formData.emailAddress || !formData.login || !formData.password || !formData.roleId || !formData.domainId) {
+      setError('Veuillez remplir tous les champs obligatoires (*)')
       return false
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(formData.email)) {
+    if (!emailRegex.test(formData.emailAddress)) {
       setError('Adresse email invalide')
       return false
     }
@@ -52,16 +74,6 @@ const Register = () => {
 
     if (formData.password !== formData.confirmPassword) {
       setError('Les mots de passe ne correspondent pas')
-      return false
-    }
-
-    if (formData.role === 'ENTREPRISE' && !formData.nomEntreprise) {
-      setError('Le nom de l\'entreprise est obligatoire')
-      return false
-    }
-
-    if (formData.role === 'ETUDIANT' && (!formData.filiere || !formData.niveau)) {
-      setError('La filière et le niveau sont obligatoires')
       return false
     }
 
@@ -77,7 +89,18 @@ const Register = () => {
     }
 
     setLoading(true)
-    const result = await register(formData)
+    const payload = {
+      name: formData.name,
+      city: formData.city || '',
+      diplomat: formData.diplomat || '',
+      emailAddress: formData.emailAddress,
+      phoneNumber: formData.phoneNumber || '',
+      login: formData.login,
+      password: formData.password,
+      roleId: Number(formData.roleId),
+      domainId: Number(formData.domainId)
+    }
+    const result = await register(payload)
     setLoading(false)
 
     if (result.success) {
@@ -121,75 +144,47 @@ const Register = () => {
           )}
 
           <form className="space-y-6" onSubmit={handleSubmit}>
-            {/* Type de compte */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                Type de compte *
-              </label>
-              <div className="grid grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, role: 'ETUDIANT' })}
-                  className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                    formData.role === 'ETUDIANT'
-                      ? 'border-primary-600 bg-primary-50'
-                      : 'border-gray-300 hover:border-gray-400'
-                  }`}
-                >
-                  <User className="h-8 w-8" />
-                  <span className="font-medium">Étudiant</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, role: 'ENTREPRISE' })}
-                  className={`p-4 border-2 rounded-lg flex flex-col items-center gap-2 transition-all ${
-                    formData.role === 'ENTREPRISE'
-                      ? 'border-primary-600 bg-primary-50'
-                      : 'border-gray-300 hover:border-gray-400'
-                  }`}
-                >
-                  <Building2 className="h-8 w-8" />
-                  <span className="font-medium">Entreprise</span>
-                </button>
-              </div>
-            </div>
 
-            {/* Informations personnelles */}
+            {/* Informations utilisateur */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="nom" className="block text-sm font-medium text-gray-700 mb-2">
-                  Nom *
+                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                  Nom complet *
                 </label>
                 <input
-                  id="nom"
-                  name="nom"
+                  id="name"
+                  name="name"
                   type="text"
                   required
                   className="input-field"
-                  placeholder="Nom"
-                  value={formData.nom}
+                  placeholder="Nom complet"
+                  value={formData.name}
                   onChange={handleChange}
                 />
               </div>
               <div>
-                <label htmlFor="prenom" className="block text-sm font-medium text-gray-700 mb-2">
-                  Prénom *
+                <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-2">
+                  Ville
                 </label>
-                <input
-                  id="prenom"
-                  name="prenom"
-                  type="text"
-                  required
-                  className="input-field"
-                  placeholder="Prénom"
-                  value={formData.prenom}
-                  onChange={handleChange}
-                />
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <MapPin className="h-5 w-5 text-gray-400" />
+                  </div>
+                  <input
+                    id="city"
+                    name="city"
+                    type="text"
+                    className="input-field pl-10"
+                    placeholder="ex: Casablanca"
+                    value={formData.city}
+                    onChange={handleChange}
+                  />
+                </div>
               </div>
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="emailAddress" className="block text-sm font-medium text-gray-700 mb-2">
                 Adresse email *
               </label>
               <div className="relative">
@@ -197,20 +192,20 @@ const Register = () => {
                   <Mail className="h-5 w-5 text-gray-400" />
                 </div>
                 <input
-                  id="email"
-                  name="email"
+                  id="emailAddress"
+                  name="emailAddress"
                   type="email"
                   required
                   className="input-field pl-10"
                   placeholder="exemple@email.com"
-                  value={formData.email}
+                  value={formData.emailAddress}
                   onChange={handleChange}
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="telephone" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700 mb-2">
                 Téléphone
               </label>
               <div className="relative">
@@ -218,98 +213,57 @@ const Register = () => {
                   <Phone className="h-5 w-5 text-gray-400" />
                 </div>
                 <input
-                  id="telephone"
-                  name="telephone"
+                  id="phoneNumber"
+                  name="phoneNumber"
                   type="tel"
                   className="input-field pl-10"
                   placeholder="+212 6XX XXX XXX"
-                  value={formData.telephone}
+                  value={formData.phoneNumber}
                   onChange={handleChange}
                 />
               </div>
             </div>
 
-            {/* Champs spécifiques Entreprise */}
-            {formData.role === 'ENTREPRISE' && (
-              <>
-                <div>
-                  <label htmlFor="nomEntreprise" className="block text-sm font-medium text-gray-700 mb-2">
-                    Nom de l'entreprise *
-                  </label>
-                  <input
-                    id="nomEntreprise"
-                    name="nomEntreprise"
-                    type="text"
-                    required
-                    className="input-field"
-                    placeholder="Nom de l'entreprise"
-                    value={formData.nomEntreprise}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="secteurActivite" className="block text-sm font-medium text-gray-700 mb-2">
-                    Secteur d'activité
-                  </label>
-                  <input
-                    id="secteurActivite"
-                    name="secteurActivite"
-                    type="text"
-                    className="input-field"
-                    placeholder="ex: Technologie, Finance, Marketing..."
-                    value={formData.secteurActivite}
-                    onChange={handleChange}
-                  />
-                </div>
-              </>
-            )}
-
-            {/* Champs spécifiques Étudiant */}
-            {formData.role === 'ETUDIANT' && (
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="filiere" className="block text-sm font-medium text-gray-700 mb-2">
-                    Filière *
-                  </label>
+            {/* Diplôme (diplomat) et Login */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="diplomat" className="block text-sm font-medium text-gray-700 mb-2">
+                  Diplôme / Profil
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <User className="h-5 w-5 text-gray-400" />
+                  </div>
                   <select
-                    id="filiere"
-                    name="filiere"
-                    required
-                    className="input-field"
-                    value={formData.filiere}
+                    id="diplomat"
+                    name="diplomat"
+                    className="input-field pl-10"
+                    value={formData.diplomat}
                     onChange={handleChange}
                   >
-                    <option value="">Sélectionner une filière</option>
-                    <option value="Informatique">Informatique</option>
-                    <option value="Genie Civil">Génie Civil</option>
-                    <option value="Genie Electrique">Génie Électrique</option>
-                    <option value="Management">Management</option>
-                    <option value="Finance">Finance</option>
-                    <option value="Marketing">Marketing</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="niveau" className="block text-sm font-medium text-gray-700 mb-2">
-                    Niveau *
-                  </label>
-                  <select
-                    id="niveau"
-                    name="niveau"
-                    required
-                    className="input-field"
-                    value={formData.niveau}
-                    onChange={handleChange}
-                  >
-                    <option value="">Sélectionner un niveau</option>
-                    <option value="License 1">Licence 1</option>
-                    <option value="License 2">Licence 2</option>
-                    <option value="License 3">Licence 3</option>
-                    <option value="Master 1">Master 1</option>
-                    <option value="Master 2">Master 2</option>
+                    <option value="">Choisissez une option</option>
+                    {(formData.roleId === '3' ? diplomaOptionsEntreprise : diplomaOptionsStudent).map(opt => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
                   </select>
                 </div>
               </div>
-            )}
+              <div>
+                <label htmlFor="login" className="block text-sm font-medium text-gray-700 mb-2">
+                  Identifiant (login) *
+                </label>
+                <input
+                  id="login"
+                  name="login"
+                  type="text"
+                  required
+                  className="input-field"
+                  placeholder="ex: jdoe"
+                  value={formData.login}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
 
             {/* Mot de passe */}
             <div className="grid grid-cols-2 gap-4">
@@ -352,6 +306,46 @@ const Register = () => {
                     onChange={handleChange}
                   />
                 </div>
+              </div>
+            </div>
+
+            {/* Role et Domaine */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="roleId" className="block text-sm font-medium text-gray-700 mb-2">
+                  Rôle *
+                </label>
+                <select
+                  id="roleId"
+                  name="roleId"
+                  required
+                  className="input-field"
+                  value={formData.roleId}
+                  onChange={handleChange}
+                >
+                  <option value="">Choisissez un rôle</option>
+                  {roleOptions.map(role => (
+                    <option key={role.id} value={role.id}>{role.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="domainId" className="block text-sm font-medium text-gray-700 mb-2">
+                  Domaine *
+                </label>
+                <select
+                  id="domainId"
+                  name="domainId"
+                  required
+                  className="input-field"
+                  value={formData.domainId}
+                  onChange={handleChange}
+                >
+                  <option value="">Choisissez un domaine</option>
+                  {domainOptions.map(domain => (
+                    <option key={domain.id} value={domain.id}>{domain.label}</option>
+                  ))}
+                </select>
               </div>
             </div>
 

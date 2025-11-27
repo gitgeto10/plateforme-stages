@@ -1,21 +1,27 @@
 
 package com.stageplatform.controller.auth;
 
-import com.stageplatform.dto.auth.LoginRequest;
-import com.stageplatform.service.auth.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.stageplatform.dto.auth.LoginRequest;
+import com.stageplatform.dto.auth.LoginResponse;
+import com.stageplatform.service.auth.AuthService;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("api/auth")
+@CrossOrigin(origins = "http://localhost:3000") // port React
 public class LoginController {
 
     @Autowired
     private AuthService authService;
 
     @PostMapping("/login")
-    public String login(@RequestBody LoginRequest request) {
-        boolean success = authService.login(request);
-        return success ? "Connexion réussie" : "Identifiants invalides";
+    public LoginResponse login(@RequestBody LoginRequest request) {
+        return authService.login(request);
     }
 }

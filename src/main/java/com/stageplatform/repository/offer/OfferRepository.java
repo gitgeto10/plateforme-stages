@@ -10,6 +10,12 @@ package com.stageplatform.repository.offer;
  */
 
 import com.stageplatform.model.Offer;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-public interface OfferRepository extends JpaRepository<Offer, Long> { }
+public interface OfferRepository extends JpaRepository<Offer, Long> {
+	@Query("select o from Offer o where o.creator.id_acc = :accountId")
+	List<Offer> findByCreatorId(@Param("accountId") Long accountId);
+}

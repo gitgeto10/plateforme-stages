@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react'
 import axios from 'axios'
 import { Search, Filter, CheckCircle, XCircle, Eye, Download, Mail, User, Calendar } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
 
 const ApplicationsManagement = () => {
+  const { user } = useAuth()
   const [applications, setApplications] = useState([])
   const [filteredApplications, setFilteredApplications] = useState([])
   const [filterStatus, setFilterStatus] = useState('all')
@@ -11,8 +13,10 @@ const ApplicationsManagement = () => {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetchApplications()
-  }, [])
+    if (user) {
+      fetchApplications()
+    }
+  }, [user])
 
   useEffect(() => {
     filterApplications()
@@ -20,30 +24,28 @@ const ApplicationsManagement = () => {
 
   const fetchApplications = async () => {
     try {
-      // Adapter l'URL à ton backend si besoin
-      // Par exemple : /api/entreprise/candidatures ou /api/applications?entrepriseId=...
-      const response = await axios.get('/api/entreprise/candidatures')
+      // Call the backend endpoint with the creator's accountId
+      const response = await axios.get(`/api/entreprise/candidatures/${user.accountId}`)
       const apiApplications = response.data || []
 
-      // Si ta réponse a un format différent, adapte ce mapping
-      // Ici on suppose une structure proche du mock initial
+      // Map the backend response to frontend format
       const mapped = apiApplications.map(a => ({
         id: a.id,
         etudiant: {
-          nom: a.student?.lastName || a.etudiant?.nom || '',
-          prenom: a.student?.firstName || a.etudiant?.prenom || '',
-          email: a.student?.email || a.etudiant?.email || '',
-          filiere: a.student?.filiere || a.etudiant?.filiere || '',
-          niveau: a.student?.niveau || a.etudiant?.niveau || '',
+          nom: a.etudiant?.nom || '',
+          prenom: a.etudiant?.prenom || '',
+          email: a.etudiant?.email || '',
+          filiere: a.etudiant?.filiere || '',
+          niveau: a.etudiant?.niveau || '',
         },
         offre: {
-          titre: a.offer?.description || a.offre?.titre || 'Offre',
-          id: a.offer?.id_off || a.offre?.id || null,
+          titre: a.offre?.titre || 'Offre',
+          id: a.offre?.id_off || null,
         },
-        datePostulation: a.datePostulation || a.createdAt || a.date || null,
-        statut: mapBackendStatusToLabel(a.status || a.statut),
+        datePostulation: a.datePostulation || null,
+        statut: mapBackendStatusToLabel(a.status),
         message: a.message || '',
-        cv: a.cvFileName || a.cv || null,
+        cv: a.cvPath || null,
       }))
 
       setApplications(mapped)
@@ -56,10 +58,10 @@ const ApplicationsManagement = () => {
 
   const mapBackendStatusToLabel = (status) => {
     if (!status) return 'En attente'
-    const s = status.toString().toLowerCase()
-    if (s === 'pending' || s === 'en_attente') return 'En attente'
-    if (s === 'accepted' || s === 'accepte' || s === 'accepté' || s === 'acceptée') return 'Accepté'
-    if (s === 'rejected' || s === 'refuse' || s === 'refusé') return 'Refusé'
+    const s = status.toString().toUpperCase()
+    if (s === 'PENDING' || s === 'EN_ATTENTE') return 'En attente'
+    if (s === 'ACCEPTED' || s === 'ACCEPTE') return 'Accepté'
+    if (s === 'REJECTED' || s === 'REFUSE') return 'Refusé'
     return 'En attente'
   }
 

@@ -1,5 +1,6 @@
 package com.stageplatform.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import java.util.List;
 
@@ -17,6 +18,7 @@ public class Account {
     // Plusieurs comptes appartiennent à un user
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @JsonBackReference  // évite la récursion User -> Account -> User
     private User user;
 
     // Plusieurs comptes appartiennent à un domaine

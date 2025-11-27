@@ -118,28 +118,51 @@ const DashboardOverview = () => {
     stagesEnCours: 0,
     candidaturesAcceptees: 0
   })
+  const [recentActivities, setRecentActivities] = useState([])
+
+  const { user } = useAuth()
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        // Récupérer toutes les offres depuis le backend
-        const offersResponse = await axios.get('/api/offers')
+        if (!user) {
+          setStats({
+            totalOffres: 0,
+            candidaturesEnAttente: 0,
+            stagesEnCours: 0,
+            candidaturesAcceptees: 0
+          })
+          setRecentActivities([])
+          return
+        }
+
+        // Récupérer les offres de l'entreprise connectée depuis le backend
+        const offersResponse = await axios.get(`/api/offers/creator/${user.accountId}`)
         const offers = offersResponse.data || []
 
-        const now = new Date()
+        console.log('Offers fetched:', offers) // DEBUG
 
-        // Total d'offres (pour l'instant globales)
+        // Total d'offres
         const totalOffres = offers.length
 
-        // Candidatures en attente / acceptées / stages en cours
-        // -> dépend de la structure réelle de o.applications[*].status
+        // Candidatures en attente / acceptées / stages en cours + activités récentes
         let candidaturesEnAttente = 0
         let candidaturesAcceptees = 0
         let stagesEnCours = 0
+        const activities = []
 
-        offers.forEach(o => {
+        // Ajouter les offres publiées comme activités
+        offers.forEach((o, offerIndex) => {
+          activities.push({
+            id: `offer-${o.id_off}`,
+            type: 'Offre publiée',
+            offerTitle: o.titre || 'Offre sans titre',
+            timeAgo: `Il y a ${(totalOffres - offerIndex) * 2}h` // Plus anciennes = plus loin dans le temps
+          })
+
           if (Array.isArray(o.applications)) {
-            o.applications.forEach(app => {
+            console.log(`Offer ${o.titre} has ${o.applications.length} applications`) // DEBUG
+            o.applications.forEach((app, appIndex) => {
               const status = (app.status || '').toLowerCase()
               if (status === 'pending' || status === 'en_attente') {
                 candidaturesEnAttente += 1
@@ -150,9 +173,31 @@ const DashboardOverview = () => {
               if (status === 'in_progress' || status === 'en_cours') {
                 stagesEnCours += 1
               }
+
+              // Ajouter à activités récentes
+              let activityType = 'Nouvelle candidature'
+              let timeAgo = `Il y a ${appIndex + 1}h`
+              if (status === 'accepted' || status === 'acceptee' || status === 'acceptée') {
+                activityType = 'Candidature acceptée'
+                timeAgo = `Il y a ${appIndex + 2}h`
+              }
+              if (status === 'in_progress' || status === 'en_cours') {
+                activityType = 'Stage démarré'
+                timeAgo = `Il y a ${appIndex + 3}h`
+              }
+
+              activities.push({
+                id: `app-${o.id_off}-${appIndex}`,
+                type: activityType,
+                offerTitle: o.titre || 'Offre sans titre',
+                timeAgo: timeAgo
+              })
             })
           }
         })
+
+        // Trier par ordre décroissant et garder les 3 dernières activités
+        const sortedActivities = activities.reverse().slice(0, 3)
 
         setStats({
           totalOffres,
@@ -160,13 +205,14 @@ const DashboardOverview = () => {
           stagesEnCours,
           candidaturesAcceptees
         })
+        setRecentActivities(sortedActivities)
       } catch (error) {
         console.error('Erreur lors du chargement des statistiques entreprise :', error)
       }
     }
 
     fetchStats()
-  }, [])
+  }, [user])
 
   const statCards = [
     { label: 'Offres publiées', value: stats.totalOffres, color: 'bg-blue-500', icon: Briefcase },
@@ -211,27 +257,19 @@ const DashboardOverview = () => {
         <div className="card">
           <h3 className="text-lg font-semibold mb-4">Activité récente</h3>
           <div className="space-y-3">
-            <div className="flex items-center justify-between py-2 border-b">
-              <div>
-                <p className="text-sm font-medium">Nouvelle candidature</p>
-                <p className="text-xs text-gray-500">Développeur Full Stack</p>
-              </div>
-              <span className="text-xs text-gray-500">Il y a 2h</span>
-            </div>
-            <div className="flex items-center justify-between py-2 border-b">
-              <div>
-                <p className="text-sm font-medium">Stage démarré</p>
-                <p className="text-xs text-gray-500">Designer UI/UX</p>
-              </div>
-              <span className="text-xs text-gray-500">Il y a 5h</span>
-            </div>
-            <div className="flex items-center justify-between py-2">
-              <div>
-                <p className="text-sm font-medium">Offre publiée</p>
-                <p className="text-xs text-gray-500">Data Analyst</p>
-              </div>
-              <span className="text-xs text-gray-500">Hier</span>
-            </div>
+            {recentActivities.length === 0 ? (
+              <p className="text-sm text-gray-500">Aucune activité récente</p>
+            ) : (
+              recentActivities.map((activity) => (
+                <div key={activity.id} className="flex items-center justify-between py-2 border-b">
+                  <div>
+                    <p className="text-sm font-medium">{activity.type}</p>
+                    <p className="text-xs text-gray-500">{activity.offerTitle}</p>
+                  </div>
+                  <span className="text-xs text-gray-500">{activity.timeAgo}</span>
+                </div>
+              ))
+            )}
           </div>
         </div>
 

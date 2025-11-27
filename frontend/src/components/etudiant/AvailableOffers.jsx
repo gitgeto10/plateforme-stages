@@ -173,17 +173,29 @@ const AvailableOffers = () => {
 
     try {
       const formData = new FormData()
-      formData.append('offreId', selectedOffer.id)
       formData.append('message', applicationData.message)
-      formData.append('cv', applicationData.cv)
+      formData.append('offerId', selectedOffer.id)
+      formData.append('accountId', user.accountId)
+      formData.append('cvFile', applicationData.cv)
 
-      // await axios.post('/api/etudiant/candidatures', formData)
-      
-      setSubmitSuccess(true)
-      setTimeout(() => {
-        setShowApplicationModal(false)
-        setSubmitSuccess(false)
-      }, 2000)
+      try {
+        await axios.post('/api/candidature/postuler', formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data'
+          }
+        })
+        
+        setSubmitSuccess(true)
+        setTimeout(() => {
+          setShowApplicationModal(false)
+          setSubmitSuccess(false)
+          // Rafraîchir la liste des offres
+          fetchOffers()
+        }, 2000)
+      } catch (error) {
+        console.error('Erreur lors de la soumission de la candidature:', error)
+        setSubmitError(error.response?.data || 'Erreur lors de la soumission de la candidature')
+      }
     } catch (error) {
       console.error('Error submitting application:', error)
       setSubmitError(error.response?.data?.message || 'Erreur lors de l\'envoi de la candidature')

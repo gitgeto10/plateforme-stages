@@ -21,7 +21,7 @@ import com.stageplatform.model.User;
 import com.stageplatform.service.auth.RegisterService;
 
 @RestController
-@RequestMapping("api/auth")
+@RequestMapping("/api/auth")
 @CrossOrigin(origins = "http://localhost:3000")
 public class RegisterController {
 

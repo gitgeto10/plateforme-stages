@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 @Service
 public class CandidatureService {
@@ -54,5 +55,14 @@ public class CandidatureService {
         app.setCvPath(destinationFile.getAbsolutePath());
 
         return applicationRepository.save(app);
+    }
+    
+    public List<Application> getCandidaturesByAccountId(Long accountId) {
+        return applicationRepository.findByAccountId(accountId);
+    }
+    
+    public Application getCandidatureById(Long id) {
+        return applicationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Candidature non trouvée avec l'ID : " + id));
     }
 }

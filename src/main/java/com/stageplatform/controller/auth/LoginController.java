@@ -13,7 +13,7 @@ import com.stageplatform.dto.auth.LoginResponse;
 import com.stageplatform.service.auth.AuthService;
 
 @RestController
-@RequestMapping("api/auth")
+@RequestMapping("/api/auth")
 @CrossOrigin(origins = "http://localhost:3000") // port React
 public class LoginController {
 

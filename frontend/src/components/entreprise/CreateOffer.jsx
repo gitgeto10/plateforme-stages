@@ -51,7 +51,7 @@ const CreateOffer = () => {
 
       setLoading(true)
       try {
-       // Adapter les champs du formulaire à ton entité Offer (backend)
+       // Adapter les champs du formulaire à ton entité Offer (backend) 
         const payload = {
           titre: formData.titre || null,
           dateOff: formData.dateDebut,
@@ -64,10 +64,9 @@ const CreateOffer = () => {
           adresse: formData.adresse,
           remuneration: formData.remuneration,
           nombrePlaces: Number(formData.nombrePlaces || 0),
-          typeStage: formData.typeStage
-      // plus tard: creator, domain...
-       // creator: { id_acc: ... },
-      // domain: { id: ... }
+          typeStage: formData.typeStage,
+          creator: { id_acc: null },
+          domain: { id: null }
     }
 
      await axios.post('/api/offers', payload)

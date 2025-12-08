@@ -2,22 +2,27 @@ package com.stageplatform.dto.offer;
 
 import java.util.Date;
 
+/**
+ * DTO pour l'entité Offer
+ * Utilisé pour le transfert de données entre le client et le serveur
+ */
 public class OfferDTO {
     private Long id_off;
-    private Date dateOff;
-    private Date dateEnd;
-    private String titre;  
+    private String titre;
     private String description;
     private String ville;
     private String duree;
-    private Long creatorId;
-    private Long domainId;
     private String filiere;
     private String competences;
     private String adresse;
     private String remuneration;
     private Integer nombrePlaces;
     private String typeStage;
+    private Date dateOff;
+    private Date dateEnd;
+    private Long creatorId;
+    private Long domainId;
+    private String etat;
 
     public OfferDTO() {}
 
@@ -62,4 +67,29 @@ public class OfferDTO {
 
     public String getTypeStage() { return typeStage; }
     public void setTypeStage(String typeStage) { this.typeStage = typeStage; }
+    
+    public String getEtat() { return etat; }
+    public void setEtat(String etat) { this.etat = etat; }
+    
+    @Override
+    public String toString() {
+        return "OfferDTO{" +
+                "id_off=" + id_off +
+                ", titre='" + titre + '\'' +
+                ", description='" + description + '\'' +
+                ", ville='" + ville + '\'' +
+                ", duree='" + duree + '\'' +
+                ", filiere='" + filiere + '\'' +
+                ", competences='" + competences + '\'' +
+                ", adresse='" + adresse + '\'' +
+                ", remuneration='" + remuneration + '\'' +
+                ", nombrePlaces=" + nombrePlaces +
+                ", typeStage='" + typeStage + '\'' +
+                ", dateOff=" + dateOff +
+                ", dateEnd=" + dateEnd +
+                ", creatorId=" + creatorId +
+                ", domainId=" + domainId +
+                ", etat='" + etat + '\'' +
+                '}';
+    }
 }

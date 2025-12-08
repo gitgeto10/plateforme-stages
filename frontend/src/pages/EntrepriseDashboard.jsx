@@ -14,8 +14,8 @@ import {
 import axios from 'axios'
 import OffersList from '../components/entreprise/OffersList'
 import CreateOffer from '../components/entreprise/CreateOffer'
-import ApplicationsManagement from '../components/entreprise/ApplicationsManagement'
-import InternshipsManagement from '../components/entreprise/InternshipsManagement'
+import CandidaturesList from '../components/entreprise/CandidaturesList'
+import StagesEnCours from '../components/entreprise/StagesEnCours'
 import OfferDetails from '../components/entreprise/OfferDetails'
 import OfferEdit from '../components/entreprise/OfferEdit'
 
@@ -102,8 +102,8 @@ const EntrepriseDashboard = () => {
             <Route path="offres/nouvelle" element={<CreateOffer />} />
             <Route path="offres/:id" element={<OfferDetails />} />
             <Route path="offres/:id/modifier" element={<OfferEdit />} />
-            <Route path="candidatures" element={<ApplicationsManagement />} />
-            <Route path="stages" element={<InternshipsManagement />} />
+            <Route path="candidatures" element={<CandidaturesList />} />
+            <Route path="stages" element={<StagesEnCours />} />
           </Routes>
         </div>
       </div>

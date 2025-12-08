@@ -17,30 +17,51 @@ public class Offer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_off")
     private Long id_off;
 
-    // date de début d'offre (colonne dateOff)
-   @Temporal(TemporalType.DATE)
-   @Column(name = "date_debut")
+    @Temporal(TemporalType.DATE)
+    @Column(name = "date_debut")
     private Date dateOff;
 
-    // date de fin d'offre (colonne date_off)
     @Temporal(TemporalType.DATE)
     @Column(name = "date_off")
     private Date dateEnd;
-    private String titre; 
+
+    @Column(name = "titre")
+    private String titre;
+
+    @Column(name = "description", columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "ville")
     private String ville;
+
+    @Column(name = "duree")
     private String duree;
+
+    @Column(name = "filiere")
     private String filiere;
+
     @Lob
+    @Column(name = "competences")
     private String competences;
+
+    @Column(name = "adresse")
     private String adresse;
+
+    @Column(name = "remuneration")
     private String remuneration;
+
     @Column(name = "nombre_places")
     private Integer nombrePlaces;
+
     @Column(name = "type_stage")
     private String typeStage;
+
+    @Column(name = "etat")
+    private String etat = "en_attente"; // Valeur par défaut
+
     // Relation : une offre est créée par un seul compte
     @ManyToOne
     @JoinColumn(name = "creator_id")
@@ -63,13 +84,19 @@ public class Offer {
         this.description = description;
         this.ville = ville;
         this.duree = duree;
+        this.etat = "en_attente";
     }
 
     // Getters & Setters
     public Long getId_off() { return id_off; }
     public void setId_off(Long id_off) { this.id_off = id_off; }
+
+    public String getEtat() { return etat; }
+    public void setEtat(String etat) { this.etat = etat; }
+
     public String getTitre() { return titre; }
     public void setTitre(String titre) { this.titre = titre; }
+
     public Date getDateOff() { return dateOff; }
     public void setDateOff(Date dateOff) { this.dateOff = dateOff; }
 

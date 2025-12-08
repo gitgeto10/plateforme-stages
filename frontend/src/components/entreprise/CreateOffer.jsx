@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react'
@@ -21,6 +21,7 @@ const CreateOffer = () => {
     nombrePlaces: 1,
     typeStage: 'Stage obligatoire'
   })
+  const [domains, setDomains] = useState([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -51,47 +52,143 @@ const CreateOffer = () => {
 
     if (!validateForm()) return
 
-      setLoading(true)
+    setLoading(true)
+    setError('')
+
+    try {
+      // Vérification que l'utilisateur est connecté
+      if (!user || !user.accountId) {
+        throw new Error("Vous devez être connecté pour créer une offre");
+      }
+      
+      // Vérifier qu'un domaine est sélectionné
+      if (!formData.filiere) {
+        throw new Error("Veuillez sélectionner un domaine");
+      }
+
+      // Formatage des dates au format ISO
+      const formatDate = (dateString) => {
+        if (!dateString) return null;
+        const date = new Date(dateString);
+        return date.toISOString().split('T')[0]; // Format YYYY-MM-DD
+      };
+
+      // Préparation des données pour l'API
+      const selectedDomain = domains.find(d => d.id === parseInt(formData.filiere));
+      
+      if (!selectedDomain) {
+        throw new Error("Domaine sélectionné invalide");
+      }
+      
+      const payload = {
+        titre: formData.titre || null,
+        dateOff: formatDate(formData.dateDebut),
+        dateEnd: formatDate(formData.dateFin),
+        description: formData.description,
+        ville: formData.ville || null,
+        duree: formData.duree || null,
+        filiere: selectedDomain.name, // Utiliser le nom du domaine
+        competences: formData.competences || null,
+        adresse: formData.adresse || null,
+        remuneration: formData.remuneration || null,
+        nombrePlaces: Number(formData.nombrePlaces) || 1,
+        typeStage: formData.typeStage || 'Stage obligatoire',
+        creatorId: user.accountId,
+        domainId: selectedDomain.id // Utiliser l'ID du domaine
+      };
+
+      console.log('Envoi des données au serveur:', payload);
+
+      // Configuration de la requête avec timeout et gestion des erreurs améliorée
+      const config = {
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        withCredentials: true,
+        timeout: 10000, // Timeout de 10 secondes
+        validateStatus: function (status) {
+          return status >= 200 && status < 300; // Ne rejeter que pour les codes d'erreur
+        }
+      };
+
+      const response = await axios.post('http://localhost:8080/api/offers', payload, config);
+      console.log('Réponse du serveur:', response);
+
+      if (response.status === 201) {
+        // Redirection avec message de succès
+        navigate('/entreprise/offres', { 
+          state: { 
+            success: 'Offre créée avec succès',
+            offer: response.data
+          } 
+        });
+      } else {
+        throw new Error(`Réponse inattendue du serveur: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Erreur lors de la création de l\'offre:', error);
+      
+      // Gestion des erreurs détaillée
+      let errorMessage = "Une erreur est survenue lors de la création de l'offre";
+      
+      if (error.response) {
+        // Erreur du serveur avec un code de statut
+        console.error('Détails de l\'erreur:', error.response);
+        
+        if (error.response.status === 400) {
+          errorMessage = "Données invalides : " + 
+            (error.response.data || 'Veuillez vérifier les informations saisies');
+        } else if (error.response.status === 401) {
+          errorMessage = "Non autorisé. Veuillez vous reconnecter.";
+        } else if (error.response.status === 500) {
+          errorMessage = "Erreur interne du serveur. Veuillez réessayer plus tard.";
+        } else if (error.response.data) {
+          errorMessage = typeof error.response.data === 'string' 
+            ? error.response.data 
+            : JSON.stringify(error.response.data);
+        }
+      } else if (error.request) {
+        // La requête a été faite mais aucune réponse n'a été reçue
+        console.error('Pas de réponse du serveur:', error.request);
+        errorMessage = "Le serveur ne répond pas. Vérifiez votre connexion internet et réessayez.";
+      } else if (error.code === 'ECONNABORTED') {
+        errorMessage = "La requête a expiré. Veuillez réessayer.";
+      } else {
+        // Une erreur s'est produite lors de la configuration de la requête
+        console.error('Erreur de configuration de la requête:', error.message);
+        errorMessage = `Erreur: ${error.message}`;
+      }
+      
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    const fetchDomains = async () => {
       try {
-       // Mapping filière -> domain id (adapter les ids selon  DB)
-        const domainMap = {
-          'Informatique': 1,
-          'Genie Civil': 2,
-          'Genie Electrique': 3,
-          'Management': 4,
-          'Finance': 5,
-          'Marketing': 6,
-          'Design': 7
+        const response = await axios.get('http://localhost:8080/api/domains', {
+          withCredentials: true
+        });
+        
+        // S'assurer que response.data est un tableau
+        if (Array.isArray(response.data)) {
+          setDomains(response.data);
+        } else {
+          console.error('La réponse de l\'API n\'est pas un tableau:', response.data);
+          setDomains([]);
         }
-
-        // Adapter les champs du formulaire à l'entité Offer (backend)
-        // Envoi des champs `creatorId` et `domainId` (correspondent à OfferDTO)
-        const payload = {
-          titre: formData.titre || null,
-          dateOff: formData.dateDebut,
-          dateEnd: formData.dateFin || null,
-          description: formData.description,
-          ville: formData.ville,
-          duree: formData.duree,
-          filiere: formData.filiere,
-          competences: formData.competences,
-          adresse: formData.adresse,
-          remuneration: formData.remuneration,
-          nombrePlaces: Number(formData.nombrePlaces || 0),
-          typeStage: formData.typeStage,
-          creatorId: user?.accountId || null,
-          domainId: formData.filiere ? domainMap[formData.filiere] : null
-        }
-
-     await axios.post('/api/offers', payload)
-
-     navigate('/entreprise/offres')
-  }  catch (error) {
-     console.error('Error creating offer:', error)
-     setError(error.response?.data?.message || "Erreur lors de la création de l'offre")
-     setLoading(false)
-  }
-  }
+      } catch (error) {
+        console.error('Erreur lors du chargement des domaines:', error);
+        setDomains([]);
+        setError('Impossible de charger la liste des domaines');
+      }
+    };
+    
+    fetchDomains();
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -160,19 +257,20 @@ const CreateOffer = () => {
                   <select
                     id="filiere"
                     name="filiere"
-                    required
-                    className="input-field"
                     value={formData.filiere}
                     onChange={handleChange}
+                    className="mt-1 block w-full rounded-md border border-gray-300 py-2 px-3 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                    required
+                    disabled={domains.length === 0}
                   >
-                    <option value="">Sélectionner une filière</option>
-                    <option value="Informatique">Informatique</option>
-                    <option value="Genie Civil">Génie Civil</option>
-                    <option value="Genie Electrique">Génie Électrique</option>
-                    <option value="Management">Management</option>
-                    <option value="Finance">Finance</option>
-                    <option value="Marketing">Marketing</option>
-                    <option value="Design">Design</option>
+                    <option value="">
+                      {domains.length === 0 ? 'Chargement des domaines...' : 'Sélectionnez un domaine'}
+                    </option>
+                    {Array.isArray(domains) && domains.map((domain) => (
+                      <option key={domain.id} value={domain.id}>
+                        {domain.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
 

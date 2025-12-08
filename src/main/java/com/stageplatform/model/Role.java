@@ -1,9 +1,6 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.stageplatform.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.util.List;
 
@@ -13,26 +10,53 @@ public class Role {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id_role;
+    @Column(name = "id_role")
+    private Long id;
 
+    @Column(unique = true, nullable = false)
     private String name;
 
+    @Column(length = 500)
+    private String description;
+
     // Relation : un rôle peut être associé à plusieurs comptes
-    @OneToMany(mappedBy = "role")
+    @OneToMany(mappedBy = "role", fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<Account> accounts;
+    
+    // Relation : un rôle peut être associé à plusieurs utilisateurs
+    @OneToMany(mappedBy = "role", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<User> users;
 
     public Role() {}
 
     public Role(String name) {
         this.name = name;
     }
+    
+    public Role(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
 
-    public Long getId_role() { return id_role; }
-    public void setId_role(Long id_role) { this.id_role = id_role; }
+    // Getters et Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    
+    // Pour la rétrocompatibilité
+    public Long getId_role() { return id; }
+    public void setId_role(Long id) { this.id = id; }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+    
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
     public List<Account> getAccounts() { return accounts; }
     public void setAccounts(List<Account> accounts) { this.accounts = accounts; }
+    
+    public List<User> getUsers() { return users; }
+    public void setUsers(List<User> users) { this.users = users; }
 }

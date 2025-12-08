@@ -3,7 +3,10 @@ package com.stageplatform.controller.offer;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,14 +15,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.stageplatform.dto.offer.OfferDTO;
 import com.stageplatform.service.offer.OfferService;
 
+/**
+ * Contrôleur pour la gestion des offres de stage
+ */
 @RestController
 @RequestMapping("/api/offers")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:3000", allowCredentials = "true")
 public class OfferController {
 
     @Autowired
@@ -36,6 +43,12 @@ public class OfferController {
     public OfferDTO getOfferById(@PathVariable("id") Long id) {
         return offerService.getOfferDtoById(id);
     }
+    
+    // GET OFFERS NOT APPLIED BY STUDENT
+    @GetMapping("/student/{studentId}/not-applied")
+    public List<OfferDTO> getNonAppliedOffersByStudent(@PathVariable("studentId") Long studentId) {
+        return offerService.getNonAppliedOffersByStudentId(studentId);
+    }
 
     // GET BY CREATOR (DTO)
     @GetMapping("/creator/{accountId}")
@@ -43,16 +56,71 @@ public class OfferController {
         return offerService.getOffersDtoByCreatorId(accountId);
     }
 
-    // CREATE (DTO en entrée/sortie)
+    /**
+     * Crée une nouvelle offre de stage
+     * @param requestData données de l'offre à créer
+     * @return ResponseEntity contenant l'offre créée ou un message d'erreur
+     */
     @PostMapping
-    public OfferDTO createOffer(@RequestBody OfferDTO dto) {
-        return offerService.createOfferFromDto(dto);
+    @CrossOrigin(origins = "http://localhost:3000", methods = RequestMethod.POST, allowCredentials = "true")
+    public ResponseEntity<?> createOffer(@RequestBody Map<String, Object> requestData) {
+        try {
+            // Conversion de la Map en OfferDTO
+            ObjectMapper objectMapper = new ObjectMapper();
+            OfferDTO dto = objectMapper.convertValue(requestData, OfferDTO.class);
+            
+            // Log des données reçues pour le débogage
+            System.out.println("Données brutes reçues : " + requestData);
+            System.out.println("Données converties en DTO : " + dto);
+            
+            // Log des dates reçues
+            System.out.println("Date de début reçue : " + dto.getDateOff());
+            System.out.println("Date de fin reçue : " + dto.getDateEnd());
+            
+            // Validation des champs obligatoires
+            if (dto.getCreatorId() == null) {
+                return ResponseEntity.badRequest().body("L'ID du créateur est requis");
+            }
+            if (dto.getDomainId() == null) {
+                return ResponseEntity.badRequest().body("Le domaine est requis");
+            }
+            if (dto.getDateOff() == null) {
+                return ResponseEntity.badRequest().body("La date de début est requise");
+            }
+            
+            // Création de l'offre via le service
+            OfferDTO created = offerService.createOfferFromDto(dto);
+            
+            // Log de confirmation
+            System.out.println("Offre créée avec succès : " + created.getId_off());
+            
+            // Retour de la réponse avec l'offre créée
+            return new ResponseEntity<>(created, HttpStatus.CREATED);
+            
+        } catch (IllegalArgumentException e) {
+            // Gestion des erreurs de validation
+            System.err.println("Erreur de validation : " + e.getMessage());
+            return ResponseEntity.badRequest().body(e.getMessage());
+            
+        } catch (Exception e) {
+            // Gestion des autres erreurs
+            System.err.println("Erreur lors de la création de l'offre : " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Une erreur est survenue lors de la création de l'offre : " + e.getMessage());
+        }
     }
 
     // UPDATE
     @PutMapping("/{id}")
-    public OfferDTO updateOffer(@PathVariable("id") Long id, @RequestBody OfferDTO dto) {
-        return offerService.updateOfferFromDto(id, dto);
+    public ResponseEntity<?> updateOffer(@PathVariable("id") Long id, @RequestBody OfferDTO dto) {
+        try {
+            OfferDTO updated = offerService.updateOfferFromDto(id, dto);
+            return ResponseEntity.ok(updated);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erreur lors de la mise à jour de l'offre: " + e.getMessage());
+        }
     }
 
     // DELETE
@@ -65,7 +133,7 @@ public class OfferController {
 // Nested RestController for internships at /api/internships path
 @RestController
 @RequestMapping("/api/internships")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:3000", allowCredentials = "true")
 class InternshipController {
 
     @Autowired
@@ -78,21 +146,4 @@ class InternshipController {
 }
 
 // Nested RestController for applications/candidatures at /api/entreprise/candidatures path
-@RestController
-@RequestMapping("/api/entreprise")
-@CrossOrigin(origins = "*")
-class ApplicationController {
-
-    @Autowired
-    private OfferService offerService;
-
-    @GetMapping("/candidatures/{accountId}")
-    public List<Map<String, Object>> getApplicationsByCreator(@PathVariable("accountId") Long accountId) {
-        return offerService.getApplicationsByCreatorId(accountId);
-    }
-
-    @GetMapping("/candidatures")
-    public List<Map<String, Object>> getApplicationsByCreatorFromQuery(@org.springframework.web.bind.annotation.RequestParam Long accountId) {
-        return offerService.getApplicationsByCreatorId(accountId);
-    }
-}
+// ApplicationController removed — use `EntrepriseCandidatureController` for entreprise endpoints

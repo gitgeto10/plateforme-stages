@@ -18,20 +18,16 @@ public class AuthService {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public LoginResponse login(LoginRequest request) {
-        Account account = accountRepository.findByLogin(request.getLogin());
-
-        if (account == null) {
-            return new LoginResponse(false, "Identifiants invalides", null, null, null, null);
-        }
-
-        boolean match = passwordEncoder.matches(request.getPassword(), account.getPassword());
-        if (!match) {
-            return new LoginResponse(false, "Identifiants invalides", null, null, null, null);
-        }
-
-        Long userId = account.getUser() != null ? account.getUser().getId() : null;
-        String role = account.getRole() != null ? account.getRole().getName() : null;
-        Long accountId = account.getId_acc();
-        return new LoginResponse(true, "Connexion réussie", userId, account.getLogin(), role, accountId);
+        return accountRepository.findByLogin(request.getLogin())
+            .map(account -> {
+                if (!passwordEncoder.matches(request.getPassword(), account.getPassword())) {
+                    return new LoginResponse(false, "Identifiants invalides", null, null, null, null);
+                }
+                Long userId = account.getUser() != null ? account.getUser().getId() : null;
+                String role = account.getRole() != null ? account.getRole().getName() : null;
+                Long accountId = account.getId_acc();
+                return new LoginResponse(true, "Connexion réussie", userId, account.getLogin(), role, accountId);
+            })
+            .orElse(new LoginResponse(false, "Identifiants invalides", null, null, null, null));
     }
 }

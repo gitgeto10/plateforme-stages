@@ -32,83 +32,41 @@ const AvailableOffers = () => {
 
   const fetchOffers = async () => {
     try {
-      // Replace with actual API call
-      // const response = await axios.get('/api/etudiant/offres')
-      // setOffers(response.data)
+      if (!user?.accountId) {
+        console.error('User account ID not available');
+        setLoading(false);
+        return;
+      }
       
-      // Mock data
-      const mockOffers = [
-        {
-          id: 1,
-          titre: 'Développeur Full Stack',
-          description: 'Développement d\'applications web avec React et Node.js. Participation à tous les aspects du développement logiciel.',
-          entreprise: { nom: 'TechCorp', secteur: 'Technologie' },
-          filiere: 'Informatique',
-          competences: 'React, Node.js, MongoDB, Git',
-          duree: '3 mois',
-          dateDebut: '2024-06-01',
-          ville: 'Casablanca',
-          remuneration: '2000 MAD/mois',
-          typeStage: 'Stage obligatoire'
+      // Récupérer les offres non postulées par l'étudiant
+      const response = await axios.get(`/api/offers/student/${user.accountId}/not-applied`);
+      
+      // Transformer les données reçues pour correspondre au format attendu par le composant
+      const formattedOffers = response.data.map(offer => ({
+        id: offer.id_off,
+        titre: offer.titre,
+        description: offer.description,
+        entreprise: { 
+          nom: offer.creator?.name || 'Entreprise non spécifiée',
+          secteur: offer.domain?.name || 'Non spécifié'
         },
-        {
-          id: 2,
-          titre: 'Designer UI/UX',
-          description: 'Conception d\'interfaces utilisateur modernes et création de wireframes et prototypes.',
-          entreprise: { nom: 'DesignHub', secteur: 'Design' },
-          filiere: 'Design',
-          competences: 'Figma, Adobe XD, Prototyping, User Research',
-          duree: '4 mois',
-          dateDebut: '2024-07-01',
-          ville: 'Rabat',
-          remuneration: '1800 MAD/mois',
-          typeStage: 'Stage optionnel'
-        },
-        {
-          id: 3,
-          titre: 'Data Analyst',
-          description: 'Analyse de données et création de rapports. Utilisation d\'outils d\'analyse et de visualisation.',
-          entreprise: { nom: 'DataSolutions', secteur: 'Technologie' },
-          filiere: 'Informatique',
-          competences: 'Python, SQL, Power BI, Excel',
-          duree: '6 mois',
-          dateDebut: '2024-05-15',
-          ville: 'Marrakech',
-          remuneration: '2500 MAD/mois',
-          typeStage: 'PFE'
-        },
-        {
-          id: 4,
-          titre: 'Assistant Marketing Digital',
-          description: 'Gestion des réseaux sociaux et création de contenu. Analyse des performances marketing.',
-          entreprise: { nom: 'MarketPro', secteur: 'Marketing' },
-          filiere: 'Marketing',
-          competences: 'Social Media, Content Creation, Analytics, SEO',
-          duree: '3 mois',
-          dateDebut: '2024-06-15',
-          ville: 'Casablanca',
-          remuneration: '1500 MAD/mois',
-          typeStage: 'Stage obligatoire'
-        },
-        {
-          id: 5,
-          titre: 'Ingénieur Génie Civil',
-          description: 'Participation à la conception et au suivi de projets de construction.',
-          entreprise: { nom: 'BuildCo', secteur: 'Construction' },
-          filiere: 'Genie Civil',
-          competences: 'AutoCAD, Revit, Calcul de structures',
-          duree: '5 mois',
-          dateDebut: '2024-07-01',
-          ville: 'Tanger',
-          remuneration: '2200 MAD/mois',
-          typeStage: 'Stage obligatoire'
-        }
-      ]
-      setOffers(mockOffers)
-      setLoading(false)
+        filiere: offer.filiere || 'Non spécifiée',
+        competences: offer.competences || 'Non spécifiées',
+        duree: offer.duree || 'Non spécifiée',
+        dateDebut: offer.dateOff ? new Date(offer.dateOff).toISOString().split('T')[0] : 'Non spécifiée',
+        dateFin: offer.dateEnd ? new Date(offer.dateEnd).toISOString().split('T')[0] : 'Non spécifiée',
+        ville: offer.ville || 'Non spécifiée',
+        adresse: offer.adresse || 'Non spécifiée',
+        remuneration: offer.remuneration || 'Non spécifiée',
+        typeStage: offer.typeStage || 'Non spécifié',
+        nombrePlaces: offer.nombrePlaces || 1
+      }));
+      
+      setOffers(formattedOffers);
+      setLoading(false);
     } catch (error) {
-      console.error('Error fetching offers:', error)
-      setLoading(false)
+      console.error('Error fetching offers:', error);
+      setLoading(false);
     }
   }
 
@@ -189,12 +147,12 @@ const AvailableOffers = () => {
         setTimeout(() => {
           setShowApplicationModal(false)
           setSubmitSuccess(false)
-          // Rafraîchir la liste des offres
+          // Rafraîchir la liste des offres pour mettre à jour l'affichage
           fetchOffers()
         }, 2000)
       } catch (error) {
         console.error('Erreur lors de la soumission de la candidature:', error)
-        setSubmitError(error.response?.data || 'Erreur lors de la soumission de la candidature')
+        setSubmitError(error.response?.data?.message || 'Erreur lors de la soumission de la candidature')
       }
     } catch (error) {
       console.error('Error submitting application:', error)

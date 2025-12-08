@@ -42,16 +42,25 @@ public class RegisterService {
         user.setDiplomat(request.getDiplomat());
         user.setEmailAddress(request.getEmailAddress());
         user.setPhoneNumber(request.getPhoneNumber());
-        userRepository.save(user);
-
+        // Lookup domain and role first so we can set them on the User before saving
         Domain domain = domainRepository.findById(request.getDomainId())
-                .orElseThrow(() -> new RuntimeException("Domaine introuvable"));
+            .orElseThrow(() -> new RuntimeException("Domaine introuvable"));
         Role role = roleRepository.findById(request.getRoleId())
-                .orElseThrow(() -> new RuntimeException("Rôle introuvable"));
+            .orElseThrow(() -> new RuntimeException("Rôle introuvable"));
+
+        // Ensure user.password is set to satisfy DB constraint.
+        // Use the same encoded password as the Account so we don't store plaintext.
+        String encodedPassword = passwordEncoder.encode(request.getPassword());
+        user.setPassword(encodedPassword);
+        // set role on user (role_id column is NOT NULL in schema)
+        user.setRole(role);
+        userRepository.save(user);
 
         Account account = new Account();
         account.setLogin(request.getLogin());
-        account.setPassword(passwordEncoder.encode(request.getPassword()));
+        // Account.email is @NotBlank and required by validation
+        account.setEmail(request.getEmailAddress());
+        account.setPassword(encodedPassword);
         account.setUser(user);
         account.setDomain(domain);
         account.setRole(role);

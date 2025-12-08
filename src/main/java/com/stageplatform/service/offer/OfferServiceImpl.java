@@ -1,18 +1,26 @@
 package com.stageplatform.service.offer;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Collections;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.stageplatform.dto.offer.OfferDTO;
 import com.stageplatform.model.Account;
 import com.stageplatform.model.Application;
 import com.stageplatform.model.Domain;
 import com.stageplatform.model.Offer;
+import com.stageplatform.model.User;
 import com.stageplatform.repository.account.AccountRepository;
+import com.stageplatform.repository.candidature.ApplicationRepository;
 import com.stageplatform.repository.domain.DomainRepository;
 import com.stageplatform.repository.offer.OfferRepository;
 
@@ -28,69 +36,84 @@ public class OfferServiceImpl implements OfferService {
     @Autowired
     private DomainRepository domainRepository;
     
+    @Autowired
+    private ApplicationRepository applicationRepository;
+
     private OfferDTO toDto(Offer o) {
-    OfferDTO dto = new OfferDTO();
-    dto.setId_off(o.getId_off());
-    dto.setDateOff(o.getDateOff());
-    dto.setDateEnd(o.getDateEnd());
-    dto.setTitre(o.getTitre());          
-    dto.setDescription(o.getDescription());
-    dto.setVille(o.getVille());
-    dto.setDuree(o.getDuree());
-    dto.setFiliere(o.getFiliere());
-    dto.setCompetences(o.getCompetences());
-    dto.setAdresse(o.getAdresse());
-    dto.setRemuneration(o.getRemuneration());
-    dto.setNombrePlaces(o.getNombrePlaces());
-    dto.setTypeStage(o.getTypeStage());
-    if (o.getCreator() != null) {
-        dto.setCreatorId(o.getCreator().getId_acc());
-    }
-    if (o.getDomain() != null) {
-        dto.setDomainId(o.getDomain().getId());
-    }
+        OfferDTO dto = new OfferDTO();
+        dto.setId_off(o.getId_off());
+        dto.setTitre(o.getTitre());
+        dto.setDescription(o.getDescription());
+        dto.setVille(o.getVille());
+        dto.setDuree(o.getDuree());
+        dto.setFiliere(o.getFiliere());
+        dto.setCompetences(o.getCompetences());
+        dto.setAdresse(o.getAdresse());
+        dto.setRemuneration(o.getRemuneration());
+        dto.setNombrePlaces(o.getNombrePlaces());
+        dto.setTypeStage(o.getTypeStage());
+        dto.setDateOff(o.getDateOff());
+        dto.setDateEnd(o.getDateEnd());
+        
+        if (o.getCreator() != null) {
+            dto.setCreatorId(o.getCreator().getId_acc());
+        }
+        
+        if (o.getDomain() != null) {
+            dto.setDomainId(o.getDomain().getId());
+        }
+        
+        dto.setEtat(o.getEtat());
 
-    return dto;
-}
+        return dto;
+    }
+    
     private Offer fromDto(OfferDTO dto, Offer target) {
-    if (target == null) {
-        target = new Offer();
+        if (target == null) {
+            target = new Offer();
+        }
+
+        // Log des dates avant traitement
+        System.out.println("fromDto - Date de début reçue: " + dto.getDateOff());
+        System.out.println("fromDto - Date de fin reçue: " + dto.getDateEnd());
+
+        target.setId_off(dto.getId_off());
+        target.setTitre(dto.getTitre());
+        target.setDescription(dto.getDescription());
+        target.setVille(dto.getVille());
+        target.setDuree(dto.getDuree());
+        target.setFiliere(dto.getFiliere());
+        target.setCompetences(dto.getCompetences());
+        target.setAdresse(dto.getAdresse());
+        target.setRemuneration(dto.getRemuneration());
+        target.setNombrePlaces(dto.getNombrePlaces());
+        target.setTypeStage(dto.getTypeStage());
+        target.setDateOff(dto.getDateOff());
+        target.setDateEnd(dto.getDateEnd());
+        
+        // Gestion du créateur (Account)
+        if (dto.getCreatorId() != null) {
+            Account creator = accountRepository.findById(dto.getCreatorId())
+                .orElseThrow(() -> new IllegalArgumentException("Créateur non trouvé avec l'ID: " + dto.getCreatorId()));
+            target.setCreator(creator);
+        }
+        
+        // Gestion du domaine (Domain)
+        if (dto.getDomainId() != null) {
+            Domain domain = domainRepository.findById(dto.getDomainId())
+                .orElseThrow(() -> new IllegalArgumentException("Domaine non trouvé avec l'ID: " + dto.getDomainId()));
+            target.setDomain(domain);
+        }
+        
+        // Si l'état n'est pas fourni, on met une valeur par défaut
+        if (dto.getEtat() == null || dto.getEtat().isEmpty()) {
+            target.setEtat("en_attente");
+        } else {
+            target.setEtat(dto.getEtat());
+        }
+        
+        return target;
     }
-
-    target.setId_off(dto.getId_off());
-
- 
-    target.setDateOff(dto.getDateOff());
-    target.setDateEnd(dto.getDateEnd());
-    target.setTitre(dto.getTitre());
-    target.setDescription(dto.getDescription());
-    target.setVille(dto.getVille());
-    target.setDuree(dto.getDuree());
-    target.setFiliere(dto.getFiliere());
-    target.setCompetences(dto.getCompetences());
-    target.setAdresse(dto.getAdresse());
-    target.setRemuneration(dto.getRemuneration());
-    target.setNombrePlaces(dto.getNombrePlaces());
-    target.setTypeStage(dto.getTypeStage());
-
-    if (dto.getCreatorId() != null) {
-        Account acc = accountRepository.findById(dto.getCreatorId())
-                .orElseThrow(() -> new RuntimeException("Compte créateur introuvable"));
-        target.setCreator(acc);
-    } else {
-        target.setCreator(null);
-    }
-
-    if (dto.getDomainId() != null) {
-        Domain d = domainRepository.findById(dto.getDomainId())
-                .orElseThrow(() -> new RuntimeException("Domaine introuvable"));
-        target.setDomain(d);
-    } else {
-        target.setDomain(null);
-    }
-
-    return target;
-}
 
     @Override
     public List<OfferDTO> getAllOffersDto() {
@@ -114,146 +137,340 @@ public class OfferServiceImpl implements OfferService {
                 .map(this::toDto)
                 .toList();
     }
+    
 
     @Override
+    @Transactional
     public OfferDTO createOfferFromDto(OfferDTO dto) {
-        Offer o = fromDto(dto, null);
-        Offer saved = offerRepository.save(o);
-        return toDto(saved);
+        // Validation des champs obligatoires
+        if (dto.getTitre() == null || dto.getTitre().trim().isEmpty()) {
+            throw new IllegalArgumentException("Le titre est obligatoire");
+        }
+        
+        if (dto.getCreatorId() == null) {
+            throw new IllegalArgumentException("L'ID du créateur est requis");
+        }
+        
+        // Vérification de l'existence du créateur
+        Account creator = accountRepository.findById(dto.getCreatorId())
+            .orElseThrow(() -> new IllegalArgumentException("Créateur non trouvé avec l'ID: " + dto.getCreatorId()));
+        
+        // Vérification de l'existence du domaine si spécifié
+        if (dto.getDomainId() != null) {
+            domainRepository.findById(dto.getDomainId())
+                .orElseThrow(() -> new IllegalArgumentException("Domaine non trouvé avec l'ID: " + dto.getDomainId()));
+        }
+        
+        // Création de l'entité
+        Offer offer = fromDto(dto, null);
+        
+        // Si l'état n'est pas défini, on met une valeur par défaut
+        if (offer.getEtat() == null || offer.getEtat().trim().isEmpty()) {
+            offer.setEtat("en_attente");
+        }
+        
+        // Sauvegarde de l'offre
+        Offer savedOffer = offerRepository.save(offer);
+        return toDto(savedOffer);
     }
-
+    
     @Override
+    @Transactional
     public OfferDTO updateOfferFromDto(Long id, OfferDTO dto) {
-        Offer existing = offerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Offre introuvable"));
-        Offer updated = fromDto(dto, existing);
-        Offer saved = offerRepository.save(updated);
-        return toDto(saved);
+        if (id == null) {
+            throw new IllegalArgumentException("L'ID de l'offre ne peut pas être nul");
+        }
+        
+        // Vérifier que l'offre existe
+        Offer existingOffer = offerRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Offre non trouvée avec l'ID: " + id));
+        
+        // Vérification de l'existence du domaine si spécifié
+        if (dto.getDomainId() != null) {
+            domainRepository.findById(dto.getDomainId())
+                .orElseThrow(() -> new IllegalArgumentException("Domaine non trouvé avec l'ID: " + dto.getDomainId()));
+        }
+        
+        // Mise à jour de l'entité existante avec les nouvelles valeurs
+        Offer updatedOffer = fromDto(dto, existingOffer);
+        
+        // Si l'état n'est pas fourni, on garde l'état existant
+        if (dto.getEtat() == null || dto.getEtat().trim().isEmpty()) {
+            updatedOffer.setEtat(existingOffer.getEtat());
+        }
+        
+        // Sauvegarde de l'offre mise à jour
+        Offer savedOffer = offerRepository.save(updatedOffer);
+        return toDto(savedOffer);
     }
 
     @Override
+    @Transactional
     public void deleteOffer(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("L'ID de l'offre ne peut pas être nul");
+        }
+        
+        // Vérifier que l'offre existe
+        if (!offerRepository.existsById(id)) {
+            throw new IllegalArgumentException("Offre non trouvée avec l'ID: " + id);
+        }
+        
+        // Supprimer l'offre
         offerRepository.deleteById(id);
     }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<OfferDTO> getNonAppliedOffersByStudentId(Long studentId) {
+        if (studentId == null) {
+            throw new IllegalArgumentException("L'ID de l'étudiant ne peut pas être nul");
+        }
+        
+        // Vérifier que le compte étudiant existe
+        accountRepository.findById(studentId)
+            .orElseThrow(() -> new IllegalArgumentException("Étudiant non trouvé avec l'ID: " + studentId));
+        
+        // Récupérer toutes les offres
+        List<Offer> allOffers = offerRepository.findAll();
+        
+        // Récupérer les IDs des offres auxquelles l'étudiant a déjà postulé
+        List<Long> appliedOfferIds = applicationRepository.findByAccountId(studentId).stream()
+            .map(application -> application.getOffer().getId_off())
+            .toList();
+        
+        // Filtrer pour ne garder que les offres non postulées
+        return allOffers.stream()
+            .filter(offer -> !appliedOfferIds.contains(offer.getId_off()))
+            .map(this::toDto)
+            .toList();
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getInternshipsByCreatorId(Long accountId) {
+        // Vérifier que le compte existe
+        accountRepository.findById(accountId)
+            .orElseThrow(() -> new IllegalArgumentException("Compte non trouvé avec l'ID: " + accountId));
+        
+        // Récupérer les offres créées par ce compte
+        List<Offer> creatorOffers = offerRepository.findByCreatorId(accountId);
+        List<Map<String, Object>> result = new ArrayList<>();
+        
+        for (Offer offer : creatorOffers) {
+            // Récupérer les candidatures acceptées pour cette offre
+            List<Application> acceptedApplications = applicationRepository.findByOfferIdAndValidate(offer.getId_off(), true);
+            
+            for (Application app : acceptedApplications) {
+                Map<String, Object> internshipMap = new HashMap<>();
+                Map<String, Object> offreMap = new HashMap<>();
+                
+                // Informations de l'étudiant
+                if (app.getAccount() != null) {
+                    Map<String, Object> etudiantMap = new HashMap<>();
+                    Account studentAccount = app.getAccount();
+                    
+                    try {
+                        // Essayer de charger l'utilisateur
+                        User etudiant = studentAccount.getUser();
+                        
+                        // Vérifier explicitement si l'utilisateur existe en accédant à ses propriétés
+                        if (etudiant != null) {
+                            String fullName = etudiant.getName() != null ? etudiant.getName() : "";
+                            
+                            // Si le nom est vide, utiliser le login du compte
+                            if (fullName.isEmpty()) {
+                                fullName = studentAccount.getLogin() != null ? studentAccount.getLogin() : "Étudiant";
+                            }
+                            
+                            String[] nameParts = fullName.split(" ", 2);
+                            String nom = nameParts.length > 0 ? nameParts[0] : "Étudiant";
+                            String prenom = nameParts.length > 1 ? nameParts[1] : "";
+                            
+                            etudiantMap.put("id", etudiant.getId());
+                            etudiantMap.put("prenom", prenom);
+                            etudiantMap.put("nom", nom);
+                            etudiantMap.put("email", etudiant.getEmailAddress() != null ? etudiant.getEmailAddress() : studentAccount.getEmail());
+                        } else {
+                            // Si l'utilisateur est null, utiliser les données du compte
+                            etudiantMap.put("id", studentAccount.getId_acc());
+                            etudiantMap.put("prenom", studentAccount.getLogin());
+                            etudiantMap.put("nom", "");
+                            etudiantMap.put("email", studentAccount.getEmail() != null ? studentAccount.getEmail() : "");
+                        }
+                    } catch (jakarta.persistence.EntityNotFoundException ex) {
+                        // Si l'utilisateur n'existe pas en base de données, utiliser les données du compte
+                        System.err.println("Utilisateur associé au compte ID " + 
+                            studentAccount.getId_acc() + " n'existe pas en base");
+                        etudiantMap.put("id", studentAccount.getId_acc());
+                        etudiantMap.put("prenom", studentAccount.getLogin());
+                        etudiantMap.put("nom", "");
+                        etudiantMap.put("email", studentAccount.getEmail() != null ? studentAccount.getEmail() : "");
+                    }
+                    
+                    internshipMap.put("etudiant", etudiantMap);
+                }
+                
+                // Informations de l'offre
+                offreMap.put("id", offer.getId_off());
+                offreMap.put("titre", offer.getTitre() != null ? offer.getTitre() : "");
+                offreMap.put("description", offer.getDescription() != null ? offer.getDescription() : "");
+                offreMap.put("ville", offer.getVille() != null ? offer.getVille() : "");
+                offreMap.put("duree", offer.getDuree() != null ? offer.getDuree() : "");
+                offreMap.put("filiere", offer.getFiliere() != null ? offer.getFiliere() : "");
+                offreMap.put("etat", offer.getEtat() != null ? offer.getEtat() : "en_attente");
+                
+                // Ajouter le domaine s'il existe
+                if (offer.getDomain() != null) {
+                    offreMap.put("domaine", offer.getDomain().getName() != null ? 
+                        offer.getDomain().getName() : "");
+                }
+                
+                internshipMap.put("offre", offreMap);
+                
+                // Ajouter une progression par défaut (à implémenter si nécessaire)
+                internshipMap.put("progression", 0);
+                
+                result.add(internshipMap);
+            }
+        }
+        
+        return result;
+    }
+    
+    @Override
+    @Transactional
+    public boolean updateApplicationStatus(Long applicationId, boolean validate) {
+        if (applicationId == null) {
+            throw new IllegalArgumentException("L'ID de la candidature ne peut pas être nul");
+        }
+        
+        // Récupérer la candidature
+        Application application = applicationRepository.findById(applicationId)
+            .orElseThrow(() -> new IllegalArgumentException("Candidature non trouvée avec l'ID: " + applicationId));
+        
+        // Mettre à jour le statut de la candidature
+        application.setValidate(validate);
+        
+        // Sauvegarder les modifications
+        applicationRepository.save(application);
+        
+        return true;
+    }
 
     @Override
-    public List<Map<String, Object>> getInternshipsByCreatorId(Long accountId) {
-        List<Map<String, Object>> internships = new ArrayList<>();
+    @Transactional
+    public boolean updateApplicationStatusByOwner(Long applicationId, boolean validate, Long ownerAccountId) {
+        if (applicationId == null) {
+            throw new IllegalArgumentException("L'ID de la candidature ne peut pas être nul");
+        }
 
-        // Fetch all offers created by this account
+        Application application = applicationRepository.findById(applicationId)
+            .orElseThrow(() -> new IllegalArgumentException("Candidature non trouvée avec l'ID: " + applicationId));
+
+        if (application.getOffer() == null || application.getOffer().getCreator() == null) {
+            throw new IllegalArgumentException("Offre ou créateur introuvable pour la candidature");
+        }
+
+        Long creatorId = application.getOffer().getCreator().getId_acc();
+        if (!creatorId.equals(ownerAccountId)) {
+            throw new IllegalArgumentException("Non autorisé à modifier cette candidature");
+        }
+
+        application.setValidate(validate);
+        applicationRepository.save(application);
+        return true;
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getApplicationsByCreatorId(Long accountId) {
+        // Vérifier que le compte existe
+        accountRepository.findById(accountId)
+            .orElseThrow(() -> new IllegalArgumentException("Compte non trouvé avec l'ID: " + accountId));
+        
+        // Récupérer les offres créées par ce compte
         List<Offer> creatorOffers = offerRepository.findByCreatorId(accountId);
-
-        // For each offer, find all validated applications (internships)
+        List<Map<String, Object>> result = new ArrayList<>();
+        
         for (Offer offer : creatorOffers) {
-            List<Application> applications = offer.getApplications();
+            // Récupérer toutes les candidatures pour cette offre
+            List<Application> applications = applicationRepository.findByOfferId(offer.getId_off());
             
-            if (applications != null) {
-                for (Application app : applications) {
-                    // Only include validated/accepted applications
-                    if (app.isValidate()) {
-                        Map<String, Object> internship = buildInternshipMap(app);
-                        internships.add(internship);
+            for (Application app : applications) {
+                Map<String, Object> appMap = new HashMap<>();
+                
+                // Informations de base de la candidature
+                appMap.put("id", app.getId());
+                appMap.put("message", app.getMessage());
+                appMap.put("validate", app.isValidate());
+                // Utiliser la date actuelle comme date de postulation par défaut
+                appMap.put("datePostulation", new java.util.Date().toString());
+                
+                // Informations de l'offre
+                Map<String, Object> offreMap = new HashMap<>();
+                offreMap.put("id", offer.getId_off());
+                offreMap.put("titre", offer.getTitre());
+                offreMap.put("description", offer.getDescription());
+                offreMap.put("ville", offer.getVille());
+                offreMap.put("duree", offer.getDuree());
+                offreMap.put("filiere", offer.getFiliere());
+                offreMap.put("typeStage", offer.getTypeStage());
+                offreMap.put("remuneration", offer.getRemuneration());
+                appMap.put("offre", offreMap);
+                
+                // Informations du candidat
+                if (app.getAccount() != null) {
+                    Map<String, Object> etudiantMap = new HashMap<>();
+                    Account studentAccount = app.getAccount();
+
+                    try {
+                        User etudiant = studentAccount.getUser();
+                        if (etudiant != null) {
+                            // Diviser le nom complet en prénom et nom
+                            String fullName = etudiant.getName() != null ? etudiant.getName() : "";
+                            if (fullName.isEmpty()) {
+                                fullName = studentAccount.getLogin() != null ? studentAccount.getLogin() : "Étudiant";
+                            }
+                            String[] nameParts = fullName.split(" ", 2);
+                            String prenom = nameParts.length > 0 ? nameParts[0] : "Étudiant";
+                            String nom = nameParts.length > 1 ? nameParts[1] : "";
+
+                            etudiantMap.put("id", etudiant.getId());
+                            etudiantMap.put("prenom", prenom);
+                            etudiantMap.put("nom", nom);
+                            etudiantMap.put("email", etudiant.getEmailAddress() != null ? etudiant.getEmailAddress() : studentAccount.getEmail());
+                            etudiantMap.put("telephone", etudiant.getPhoneNumber() != null ? etudiant.getPhoneNumber() : "");
+                        } else {
+                            // Si l'utilisateur est null, utiliser les données du compte
+                            etudiantMap.put("id", studentAccount.getId_acc());
+                            etudiantMap.put("prenom", studentAccount.getLogin());
+                            etudiantMap.put("nom", "");
+                            etudiantMap.put("email", studentAccount.getEmail() != null ? studentAccount.getEmail() : "");
+                            etudiantMap.put("telephone", "");
+                        }
+                    } catch (jakarta.persistence.EntityNotFoundException ex) {
+                        // Si l'utilisateur n'existe pas en base de données, utiliser les données du compte
+                        System.err.println("Utilisateur associé au compte ID " + studentAccount.getId_acc() + " n'existe pas en base");
+                        etudiantMap.put("id", studentAccount.getId_acc());
+                        etudiantMap.put("prenom", studentAccount.getLogin());
+                        etudiantMap.put("nom", "");
+                        etudiantMap.put("email", studentAccount.getEmail() != null ? studentAccount.getEmail() : "");
+                        etudiantMap.put("telephone", "");
+                    }
+
+                    appMap.put("etudiant", etudiantMap);
+
+                    // Ajouter le CV si disponible
+                    if (app.getCvPath() != null) {
+                        appMap.put("cvPath", app.getCvPath());
                     }
                 }
+                
+                result.add(appMap);
             }
         }
-
-        return internships;
-    }
-
-    private Map<String, Object> buildInternshipMap(Application application) {
-        Offer offer = application.getOffer();
-        Account studentAccount = application.getAccount();
-        var studentUser = studentAccount.getUser();
-        Domain domain = offer.getDomain();
-
-        // Extract name and prenom from full name
-        String fullName = studentUser.getName();
-        String nom = "";
-        String prenom = "";
         
-        if (fullName != null && !fullName.isEmpty()) {
-            String[] nameParts = fullName.split(" ", 2);
-            nom = nameParts[0];
-            prenom = nameParts.length > 1 ? nameParts[1] : "";
-        }
-
-        return Map.ofEntries(
-            Map.entry("id", application.getId()),
-            Map.entry("etudiant", Map.ofEntries(
-                Map.entry("nom", nom),
-                Map.entry("prenom", prenom),
-                Map.entry("email", studentUser.getEmailAddress()),
-                Map.entry("filiere", domain != null ? domain.getName() : "Non spécifié"),
-                Map.entry("niveau", studentUser.getCity() != null ? studentUser.getCity() : "N/A")
-            )),
-            Map.entry("offre", Map.of("titre", offer.getTitre())),
-            Map.entry("dateDebut", offer.getDateOff() != null ? offer.getDateOff().toString() : "N/A"),
-            Map.entry("dateFin", offer.getDateEnd() != null ? offer.getDateEnd().toString() : "N/A"),
-            Map.entry("statut", "En cours"),
-            Map.entry("progression", 50)
-        );
-    }
-
-    @Override
-    public List<Map<String, Object>> getApplicationsByCreatorId(Long accountId) {
-        List<Map<String, Object>> applications = new ArrayList<>();
-
-        // Fetch all offers created by this account
-        List<Offer> creatorOffers = offerRepository.findByCreatorId(accountId);
-
-        // For each offer, get all applications (not just validated ones)
-        for (Offer offer : creatorOffers) {
-            List<Application> offerApplications = offer.getApplications();
-            
-            if (offerApplications != null) {
-                for (Application app : offerApplications) {
-                    Map<String, Object> appData = buildApplicationMap(app);
-                    applications.add(appData);
-                }
-            }
-        }
-
-        return applications;
-    }
-
-    private Map<String, Object> buildApplicationMap(Application application) {
-        Offer offer = application.getOffer();
-        Account studentAccount = application.getAccount();
-        var studentUser = studentAccount.getUser();
-        Domain domain = offer.getDomain();
-
-        // Extract name and prenom from full name
-        String fullName = studentUser.getName();
-        String nom = "";
-        String prenom = "";
-        
-        if (fullName != null && !fullName.isEmpty()) {
-            String[] nameParts = fullName.split(" ", 2);
-            nom = nameParts[0];
-            prenom = nameParts.length > 1 ? nameParts[1] : "";
-        }
-
-        // Map validate boolean to status
-        String status = application.isValidate() ? "ACCEPTED" : "PENDING";
-
-        return Map.ofEntries(
-            Map.entry("id", application.getId()),
-            Map.entry("etudiant", Map.ofEntries(
-                Map.entry("nom", nom),
-                Map.entry("prenom", prenom),
-                Map.entry("email", studentUser.getEmailAddress()),
-                Map.entry("filiere", domain != null ? domain.getName() : "Non spécifié"),
-                Map.entry("niveau", studentUser.getCity() != null ? studentUser.getCity() : "N/A")
-            )),
-            Map.entry("offre", Map.ofEntries(
-                Map.entry("titre", offer.getTitre()),
-                Map.entry("id_off", offer.getId_off())
-            )),
-            Map.entry("status", status),
-            Map.entry("message", application.getMessage() != null ? application.getMessage() : ""),
-            Map.entry("cvPath", application.getCvPath() != null ? application.getCvPath() : ""),
-            Map.entry("datePostulation", application.getId() != null ? "2025-11-27" : "N/A") // TODO: add createdAt to Application model
-        );
+        return result;
     }
 }

@@ -1,6 +1,10 @@
 import React, { createContext, useState, useContext, useEffect } from 'react'
 import axios from 'axios'
 
+// Configure axios to use backend API URL
+const API_BASE_URL = 'http://localhost:8080'
+axios.defaults.baseURL = API_BASE_URL
+
 const AuthContext = createContext()
 
 export const useAuth = () => {
@@ -21,6 +25,10 @@ export const AuthProvider = ({ children }) => {
       const parsedUser = JSON.parse(storedUser)
       setUser(parsedUser)
     }
+    const token = localStorage.getItem('token')
+    if (token) {
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
+    }
     setLoading(false)
   }, [])
 
@@ -28,16 +36,21 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await axios.post('/api/auth/login', { login, password })
       const data = response.data
-      if (!data?.success) {
+      // the backend now returns { token, accountId, role }
+      if (!data?.token) {
         return { success: false, message: data?.message || 'Erreur de connexion' }
       }
+      const token = data.token
       const normalizedRole = data.role ? data.role.toUpperCase() : null
       const userData = {
-        id: data.userId,
-        login: data.login,
+        id: data.userId || null,
+        login: login,
         role: normalizedRole,
         accountId: data.accountId
       }
+      // store token and user
+      localStorage.setItem('token', token)
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
       setUser(userData)
       localStorage.setItem('user', JSON.stringify(userData))
       return { success: true }
@@ -64,6 +77,8 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setUser(null)
     localStorage.removeItem('user')
+    localStorage.removeItem('token')
+    delete axios.defaults.headers.common['Authorization']
   }
 
   const value = {

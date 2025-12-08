@@ -15,6 +15,8 @@ public class Account {
     private String login;
     private String password;
 
+    private boolean blocked = false;
+
     // Plusieurs comptes appartiennent à un user
     @ManyToOne
     @JoinColumn(name = "user_id")
@@ -64,6 +66,9 @@ public class Account {
 
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
+
+    public boolean isBlocked() { return blocked; } 
+    public void setBlocked(boolean blocked) { this.blocked = blocked; }
 
     public List<Offer> getOffers() { return offers; }
     public void setOffers(List<Offer> offers) { this.offers = offers; }

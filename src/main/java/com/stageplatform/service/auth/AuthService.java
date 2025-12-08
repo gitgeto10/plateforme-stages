@@ -24,6 +24,10 @@ public class AuthService {
             return new LoginResponse(false, "Identifiants invalides", null, null, null, null);
         }
 
+        if (account.isBlocked()) {
+            return new LoginResponse(false, "Votre compte est bloqué", null, null, null, null);
+        }
+
         boolean match = passwordEncoder.matches(request.getPassword(), account.getPassword());
         if (!match) {
             return new LoginResponse(false, "Identifiants invalides", null, null, null, null);

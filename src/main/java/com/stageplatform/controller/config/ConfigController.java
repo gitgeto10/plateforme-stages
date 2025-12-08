@@ -2,6 +2,7 @@ package com.stageplatform.controller.config;
 
 import com.stageplatform.repository.domain.DomainRepository;
 import com.stageplatform.repository.role.RoleRepository;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -27,10 +28,12 @@ public class ConfigController {
     public List<Map<String, Object>> getInscriptionRoles() {
         return roleRepository.findAll().stream()
                 .filter(r -> "ETUDIANT".equalsIgnoreCase(r.getName()) || "ENTREPRISE".equalsIgnoreCase(r.getName()))
-                .map(r -> Map.of(
-                        "id", r.getId_role(),
-                        "name", r.getName()
-                ))
+                .map(r -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("id", r.getId_role());
+                    map.put("name", r.getName());
+                    return map;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -38,10 +41,12 @@ public class ConfigController {
     @GetMapping("/domains")
     public List<Map<String, Object>> getDomains() {
         return domainRepository.findAll().stream()
-                .map(d -> Map.of(
-                        "id", d.getId(),
-                        "name", d.getName()
-                ))
+                .map(d -> {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("id", d.getId());
+                    map.put("name", d.getName());
+                    return map;
+                })
                 .collect(Collectors.toList());
     }
 }

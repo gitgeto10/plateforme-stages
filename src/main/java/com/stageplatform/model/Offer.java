@@ -1,8 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
 package com.stageplatform.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -20,12 +15,14 @@ public class Offer {
     @Column(name = "id_off")
     private Long id_off;
 
+    // ✅ CORRECTION : Date de début -> colonne date_debut
     @Temporal(TemporalType.DATE)
     @Column(name = "date_debut")
     private Date dateOff;
 
+    // ✅ CORRECTION : Date de fin -> colonne date_fin (ou date_end selon votre BDD)
     @Temporal(TemporalType.DATE)
-    @Column(name = "date_off")
+    @Column(name = "date_fin")  // 🔧 Changé de "date_off" à "date_fin"
     private Date dateEnd;
 
     @Column(name = "titre")
@@ -60,7 +57,7 @@ public class Offer {
     private String typeStage;
 
     @Column(name = "etat")
-    private String etat = "en_attente"; // Valeur par défaut
+    private String etat = "en_attente";
 
     // Relation : une offre est créée par un seul compte
     @ManyToOne
@@ -76,6 +73,7 @@ public class Offer {
     @OneToMany(mappedBy = "offer", cascade = CascadeType.ALL)
     private List<Application> applications;
 
+    // Constructeurs
     public Offer() {}
 
     public Offer(Date dateOff, Date dateEnd, String description, String ville, String duree) {
@@ -88,53 +86,150 @@ public class Offer {
     }
 
     // Getters & Setters
-    public Long getId_off() { return id_off; }
-    public void setId_off(Long id_off) { this.id_off = id_off; }
+    public Long getId_off() { 
+        return id_off; 
+    }
+    
+    public void setId_off(Long id_off) { 
+        this.id_off = id_off; 
+    }
 
-    public String getEtat() { return etat; }
-    public void setEtat(String etat) { this.etat = etat; }
+    public String getEtat() { 
+        return etat; 
+    }
+    
+    public void setEtat(String etat) { 
+        this.etat = etat; 
+    }
 
-    public String getTitre() { return titre; }
-    public void setTitre(String titre) { this.titre = titre; }
+    public String getTitre() { 
+        return titre; 
+    }
+    
+    public void setTitre(String titre) { 
+        this.titre = titre; 
+    }
 
-    public Date getDateOff() { return dateOff; }
-    public void setDateOff(Date dateOff) { this.dateOff = dateOff; }
+    public Date getDateOff() { 
+        return dateOff; 
+    }
+    
+    public void setDateOff(Date dateOff) { 
+        this.dateOff = dateOff; 
+    }
 
-    public Date getDateEnd() { return dateEnd; }
-    public void setDateEnd(Date dateEnd) { this.dateEnd = dateEnd; }
+    public Date getDateEnd() { 
+        return dateEnd; 
+    }
+    
+    public void setDateEnd(Date dateEnd) { 
+        this.dateEnd = dateEnd; 
+    }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public String getDescription() { 
+        return description; 
+    }
+    
+    public void setDescription(String description) { 
+        this.description = description; 
+    }
 
-    public String getVille() { return ville; }
-    public void setVille(String ville) { this.ville = ville; }
+    public String getVille() { 
+        return ville; 
+    }
+    
+    public void setVille(String ville) { 
+        this.ville = ville; 
+    }
 
-    public String getDuree() { return duree; }
-    public void setDuree(String duree) { this.duree = duree; }
+    public String getDuree() { 
+        return duree; 
+    }
+    
+    public void setDuree(String duree) { 
+        this.duree = duree; 
+    }
 
-    public Account getCreator() { return creator; }
-    public void setCreator(Account creator) { this.creator = creator; }
+    public Account getCreator() { 
+        return creator; 
+    }
+    
+    public void setCreator(Account creator) { 
+        this.creator = creator; 
+    }
 
-    public Domain getDomain() { return domain; }
-    public void setDomain(Domain domain) { this.domain = domain; }
+    public Domain getDomain() { 
+        return domain; 
+    }
+    
+    public void setDomain(Domain domain) { 
+        this.domain = domain; 
+    }
 
-    public List<Application> getApplications() { return applications; }
-    public void setApplications(List<Application> applications) { this.applications = applications; }
-    public String getFiliere() { return filiere; }
-    public void setFiliere(String filiere) { this.filiere = filiere; }
+    public List<Application> getApplications() { 
+        return applications; 
+    }
+    
+    public void setApplications(List<Application> applications) { 
+        this.applications = applications; 
+    }
 
-    public String getCompetences() { return competences; }
-    public void setCompetences(String competences) { this.competences = competences; }
+    public String getFiliere() { 
+        return filiere; 
+    }
+    
+    public void setFiliere(String filiere) { 
+        this.filiere = filiere; 
+    }
 
-    public String getAdresse() { return adresse; }
-    public void setAdresse(String adresse) { this.adresse = adresse; }
+    public String getCompetences() { 
+        return competences; 
+    }
+    
+    public void setCompetences(String competences) { 
+        this.competences = competences; 
+    }
 
-    public String getRemuneration() { return remuneration; }
-    public void setRemuneration(String remuneration) { this.remuneration = remuneration; }
+    public String getAdresse() { 
+        return adresse; 
+    }
+    
+    public void setAdresse(String adresse) { 
+        this.adresse = adresse; 
+    }
 
-    public Integer getNombrePlaces() { return nombrePlaces; }
-    public void setNombrePlaces(Integer nombrePlaces) { this.nombrePlaces = nombrePlaces; }
+    public String getRemuneration() { 
+        return remuneration; 
+    }
+    
+    public void setRemuneration(String remuneration) { 
+        this.remuneration = remuneration; 
+    }
 
-    public String getTypeStage() { return typeStage; }
-    public void setTypeStage(String typeStage) { this.typeStage = typeStage; }
+    public Integer getNombrePlaces() { 
+        return nombrePlaces; 
+    }
+    
+    public void setNombrePlaces(Integer nombrePlaces) { 
+        this.nombrePlaces = nombrePlaces; 
+    }
+
+    public String getTypeStage() { 
+        return typeStage; 
+    }
+    
+    public void setTypeStage(String typeStage) { 
+        this.typeStage = typeStage; 
+    }
+
+    @Override
+    public String toString() {
+        return "Offer{" +
+                "id_off=" + id_off +
+                ", titre='" + titre + '\'' +
+                ", dateOff=" + dateOff +
+                ", dateEnd=" + dateEnd +
+                ", etat='" + etat + '\'' +
+                '}';
+    }
 }

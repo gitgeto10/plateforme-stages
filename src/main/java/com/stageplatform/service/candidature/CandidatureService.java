@@ -1,4 +1,3 @@
-
 package com.stageplatform.service.candidature;
 
 import com.stageplatform.model.Application;
@@ -95,7 +94,7 @@ public class CandidatureService {
         application.setMessage(message.trim());
         application.setAccount(account);
         application.setOffer(offer);
-        application.setValidate(false);
+        application.setValidate(null); // NULL = EN ATTENTE par défaut
         application.setCvPath(filePath.toString());
 
         return applicationRepository.save(application);
@@ -122,7 +121,75 @@ public class CandidatureService {
         return applicationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Candidature non trouvée avec l'ID : " + id));
     }
+    
     public List<Application> getCandidaturesValideesParEtudiant(Long etudiantId) {
+        // Récupère uniquement les candidatures ACCEPTÉES (validate = true)
         return applicationRepository.findByAccountIdAndValidate(etudiantId, true);
-}
+    }
+    
+    // MÉTHODES pour l'entreprise
+    public List<Application> getCandidaturesByEntrepriseId(Long entrepriseId) {
+        if (entrepriseId == null) {
+            throw new IllegalArgumentException("L'ID de l'entreprise ne peut pas être nul");
+        }
+        return applicationRepository.findByOffer_Creator_IdAcc(entrepriseId);
+    }
+    
+    /**
+     * Accepter une candidature (validate = true)
+     */
+    public Application accepterCandidature(Long candidatureId) {
+        if (candidatureId == null) {
+            throw new IllegalArgumentException("L'ID de la candidature ne peut pas être nul");
+        }
+        
+        Application application = applicationRepository.findById(candidatureId)
+                .orElseThrow(() -> new IllegalArgumentException("Candidature non trouvée avec l'ID : " + candidatureId));
+        
+        application.setValidate(true);
+        Application saved = applicationRepository.save(application);
+        
+        System.out.println("✅ Candidature acceptée - ID: " + candidatureId + ", validate: " + saved.getValidate());
+        
+        return saved;
+    }
+    
+    /**
+     * Refuser une candidature (validate = false)
+     */
+    public Application refuserCandidature(Long candidatureId) {
+        if (candidatureId == null) {
+            throw new IllegalArgumentException("L'ID de la candidature ne peut pas être nul");
+        }
+        
+        Application application = applicationRepository.findById(candidatureId)
+                .orElseThrow(() -> new IllegalArgumentException("Candidature non trouvée avec l'ID : " + candidatureId));
+        
+        application.setValidate(false);
+        Application saved = applicationRepository.save(application);
+        
+        System.out.println("❌ Candidature refusée - ID: " + candidatureId + ", validate: " + saved.getValidate());
+        
+        return saved;
+    }
+    
+    /**
+     * Mettre à jour le statut d'une candidature (générique)
+     */
+    public Application updateCandidatureStatus(Long candidatureId, Boolean validate) {
+        if (candidatureId == null) {
+            throw new IllegalArgumentException("L'ID de la candidature ne peut pas être nul");
+        }
+        
+        Application application = applicationRepository.findById(candidatureId)
+                .orElseThrow(() -> new IllegalArgumentException("Candidature non trouvée avec l'ID : " + candidatureId));
+        
+        application.setValidate(validate);
+        Application saved = applicationRepository.save(application);
+        
+        String statut = validate == null ? "EN ATTENTE" : (validate ? "ACCEPTÉE" : "REFUSÉE");
+        System.out.println("🔄 Statut mis à jour - ID: " + candidatureId + ", validate: " + validate + " (" + statut + ")");
+        
+        return saved;
+    }
 }

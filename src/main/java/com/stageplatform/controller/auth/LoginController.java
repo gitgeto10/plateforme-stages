@@ -29,10 +29,23 @@ public class LoginController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         LoginResponse resp = authService.login(request);
+        
         if (!resp.isSuccess()) {
-            return ResponseEntity.status(401).body(Map.of("message", resp.getMessage()));
+            return ResponseEntity.status(401)
+                .body(Map.of("message", resp.getMessage()));
         }
-        String token = jwtUtil.generateToken(resp.getLogin(), resp.getAccountId(), resp.getRole());
-        return ResponseEntity.ok(Map.of("token", token, "accountId", resp.getAccountId(), "role", resp.getRole()));
+        
+        // ✅ CONVERSION ICI
+        String token = jwtUtil.generateToken(
+            resp.getLogin(),     // username (String)
+            resp.getRole(),      // role (String)
+            resp.getAccountId()  // accountId (Long)
+        );
+                
+        return ResponseEntity.ok(Map.of(
+            "token", token, 
+            "accountId", resp.getAccountId(),  // Garde Long
+            "role", resp.getRole()
+        ));
     }
 }

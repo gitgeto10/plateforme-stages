@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.stageplatform.model;
 
 import jakarta.persistence.*;
@@ -14,24 +10,25 @@ public class Application {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private boolean validate;
+    // IMPORTANT: Boolean (objet) au lieu de boolean (primitif)
+    // null = en attente, true = accepté, false = refusé
+    private Boolean validate;
+    
     private String message;
 
-    // Relation : chaque application est liée à une offre
     @ManyToOne
     @JoinColumn(name = "offer_id")
     private Offer offer;
 
-    // Relation : chaque application appartient à un compte
     @ManyToOne
     @JoinColumn(name = "account_id")
     private Account account;
-    private String cvPath; // chemin du CV sur le serveur
-
+    
+    private String cvPath;
 
     public Application() {}
 
-    public Application(boolean validate, String message) {
+    public Application(Boolean validate, String message) {
         this.validate = validate;
         this.message = message;
     }
@@ -40,8 +37,21 @@ public class Application {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public boolean isValidate() { return validate; }
-    public void setValidate(boolean validate) { this.validate = validate; }
+    public Boolean getValidate() { return validate; }
+    public void setValidate(Boolean validate) { this.validate = validate; }
+    
+    // Méthodes utilitaires
+    public boolean isAccepted() {
+        return validate != null && validate == true;
+    }
+    
+    public boolean isRejected() {
+        return validate != null && validate == false;
+    }
+    
+    public boolean isPending() {
+        return validate == null;
+    }
 
     public String getMessage() { return message; }
     public void setMessage(String message) { this.message = message; }
@@ -52,7 +62,6 @@ public class Application {
     public Account getAccount() { return account; }
     public void setAccount(Account account) { this.account = account; }
     
-    public String getCvPath() {return cvPath;}
-    public void setCvPath(String cvPath) {this.cvPath = cvPath;}
-
+    public String getCvPath() { return cvPath; }
+    public void setCvPath(String cvPath) { this.cvPath = cvPath; }
 }

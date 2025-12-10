@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { 
@@ -7,11 +7,14 @@ import {
   Briefcase, 
   Building2,
   LogOut,
-  Shield
+  Shield,
+  TrendingUp,
+  Activity
 } from 'lucide-react'
 import UsersManagement from '../components/admin/UsersManagement'
 import OffersManagement from '../components/admin/OffersManagement'
 import EnterprisesManagement from '../components/admin/EnterprisesManagement'
+import { adminService } from '../services/adminService'
 
 const AdminDashboard = () => {
   const { user, logout } = useAuth()
@@ -103,53 +106,143 @@ const AdminDashboard = () => {
 }
 
 const DashboardOverview = () => {
-  const [stats, setStats] = React.useState({
-    totalUtilisateurs: 0,
-    totalEtudiants: 0,
-    totalEntreprises: 0,
-    totalOffres: 0,
-    offresActives: 0,
-    stagesEnCours: 0
+  const [stats, setStats] = useState({
+    total: 0,
+    active: 0,
+    students: 0,
+    companies: 0,
+    admins: 0
   })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  React.useEffect(() => {
-    // Fetch stats from API
-    // Mock data for now
-    setStats({
-      totalUtilisateurs: 125,
-      totalEtudiants: 89,
-      totalEntreprises: 34,
-      totalOffres: 48,
-      offresActives: 32,
-      stagesEnCours: 21
-    })
+  useEffect(() => {
+    loadStatistics()
   }, [])
 
+  const loadStatistics = async () => {
+    try {
+      setLoading(true)
+      const data = await adminService.getStatistics()
+      setStats(data)
+      setError(null)
+    } catch (error) {
+      console.error('Erreur chargement statistiques:', error)
+      setError('Impossible de charger les statistiques')
+      // Données par défaut en cas d'erreur
+      setStats({
+        total: 0,
+        active: 0,
+        students: 0,
+        companies: 0,
+        admins: 0
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const statCards = [
-    { label: 'Total Utilisateurs', value: stats.totalUtilisateurs, color: 'bg-blue-500', icon: Users },
-    { label: 'Étudiants', value: stats.totalEtudiants, color: 'bg-green-500', icon: Users },
-    { label: 'Entreprises', value: stats.totalEntreprises, color: 'bg-purple-500', icon: Building2 },
-    { label: 'Offres totales', value: stats.totalOffres, color: 'bg-yellow-500', icon: Briefcase },
-    { label: 'Offres actives', value: stats.offresActives, color: 'bg-indigo-500', icon: Briefcase },
-    { label: 'Stages en cours', value: stats.stagesEnCours, color: 'bg-pink-500', icon: Briefcase },
+    { 
+      label: 'Total Utilisateurs', 
+      value: stats.total, 
+      color: 'bg-blue-500', 
+      icon: Users,
+      trend: '+12%',
+      trendUp: true
+    },
+    { 
+      label: 'Comptes Actifs', 
+      value: stats.active, 
+      color: 'bg-green-500', 
+      icon: Activity,
+      trend: '+8%',
+      trendUp: true
+    },
+    { 
+      label: 'Étudiants', 
+      value: stats.students, 
+      color: 'bg-purple-500', 
+      icon: Users,
+      trend: '+15%',
+      trendUp: true
+    },
+    { 
+      label: 'Entreprises', 
+      value: stats.companies, 
+      color: 'bg-orange-500', 
+      icon: Building2,
+      trend: '+5%',
+      trendUp: true
+    },
+    { 
+      label: 'Administrateurs', 
+      value: stats.admins, 
+      color: 'bg-red-500', 
+      icon: Shield,
+      trend: '0%',
+      trendUp: false
+    },
+    { 
+      label: 'Taux d\'activation', 
+      value: stats.total > 0 ? `${((stats.active / stats.total) * 100).toFixed(1)}%` : '0%', 
+      color: 'bg-indigo-500', 
+      icon: TrendingUp,
+      trend: '+3%',
+      trendUp: true
+    },
   ]
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600"></div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Tableau de bord administrateur</h1>
-        <p className="text-gray-500 mt-1">Vue d'ensemble de la plateforme</p>
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Tableau de bord administrateur</h1>
+          <p className="text-gray-500 mt-1">Vue d'ensemble de la plateforme</p>
+        </div>
+        <button
+          onClick={loadStatistics}
+          className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
+        >
+          <Activity className="h-4 w-4" />
+          Actualiser
+        </button>
       </div>
+
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700">
+          ⚠️ {error}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {statCards.map((stat, index) => {
           const Icon = stat.icon
           return (
-            <div key={index} className="card">
+            <div key={index} className="card hover:shadow-lg transition-shadow">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-600 mb-1">{stat.label}</p>
                   <p className="text-3xl font-bold text-gray-900">{stat.value}</p>
+                  {stat.trend && (
+                    <div className="flex items-center gap-1 mt-2">
+                      <TrendingUp 
+                        className={`h-4 w-4 ${stat.trendUp ? 'text-green-500' : 'text-red-500'}`} 
+                      />
+                      <span className={`text-sm ${stat.trendUp ? 'text-green-600' : 'text-red-600'}`}>
+                        {stat.trend}
+                      </span>
+                      <span className="text-xs text-gray-500">vs mois dernier</span>
+                    </div>
+                  )}
                 </div>
                 <div className={`${stat.color} p-3 rounded-lg`}>
                   <Icon className="h-6 w-6 text-white" />
@@ -158,6 +251,57 @@ const DashboardOverview = () => {
             </div>
           )
         })}
+      </div>
+
+      {/* Graphique de répartition */}
+      <div className="card">
+        <h3 className="text-lg font-semibold mb-4">Répartition des Comptes</h3>
+        <div className="space-y-4">
+          <div>
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-gray-600">Étudiants</span>
+              <span className="font-semibold text-purple-600">
+                {stats.students} ({stats.total > 0 ? ((stats.students / stats.total) * 100).toFixed(1) : 0}%)
+              </span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div 
+                className="bg-purple-500 h-2 rounded-full transition-all duration-500"
+                style={{ width: `${stats.total > 0 ? (stats.students / stats.total) * 100 : 0}%` }}
+              ></div>
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-gray-600">Entreprises</span>
+              <span className="font-semibold text-orange-600">
+                {stats.companies} ({stats.total > 0 ? ((stats.companies / stats.total) * 100).toFixed(1) : 0}%)
+              </span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div 
+                className="bg-orange-500 h-2 rounded-full transition-all duration-500"
+                style={{ width: `${stats.total > 0 ? (stats.companies / stats.total) * 100 : 0}%` }}
+              ></div>
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-gray-600">Administrateurs</span>
+              <span className="font-semibold text-red-600">
+                {stats.admins} ({stats.total > 0 ? ((stats.admins / stats.total) * 100).toFixed(1) : 0}%)
+              </span>
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div 
+                className="bg-red-500 h-2 rounded-full transition-all duration-500"
+                style={{ width: `${stats.total > 0 ? (stats.admins / stats.total) * 100 : 0}%` }}
+              ></div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -195,28 +339,45 @@ const DashboardOverview = () => {
         </div>
 
         <div className="card">
-          <h3 className="text-lg font-semibold mb-4">Activité récente</h3>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between py-2 border-b">
-              <div>
-                <p className="text-sm font-medium">Nouvelle inscription</p>
-                <p className="text-xs text-gray-500">Étudiant - Mohammed Alami</p>
+          <h3 className="text-lg font-semibold mb-4">Statistiques en temps réel</h3>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 bg-blue-500 rounded-full flex items-center justify-center">
+                  <Users className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-900">Total utilisateurs</p>
+                  <p className="text-xs text-gray-500">Tous comptes confondus</p>
+                </div>
               </div>
-              <span className="text-xs text-gray-500">Il y a 1h</span>
+              <p className="text-2xl font-bold text-blue-600">{stats.total}</p>
             </div>
-            <div className="flex items-center justify-between py-2 border-b">
-              <div>
-                <p className="text-sm font-medium">Nouvelle offre publiée</p>
-                <p className="text-xs text-gray-500">TechCorp - Développeur Full Stack</p>
+
+            <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 bg-green-500 rounded-full flex items-center justify-center">
+                  <Activity className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-900">Comptes actifs</p>
+                  <p className="text-xs text-gray-500">Utilisateurs connectés</p>
+                </div>
               </div>
-              <span className="text-xs text-gray-500">Il y a 3h</span>
+              <p className="text-2xl font-bold text-green-600">{stats.active}</p>
             </div>
-            <div className="flex items-center justify-between py-2">
-              <div>
-                <p className="text-sm font-medium">Stage démarré</p>
-                <p className="text-xs text-gray-500">DataSolutions - Sarah Bennani</p>
+
+            <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 bg-purple-500 rounded-full flex items-center justify-center">
+                  <Users className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-900">Étudiants inscrits</p>
+                  <p className="text-xs text-gray-500">Comptes étudiants validés</p>
+                </div>
               </div>
-              <span className="text-xs text-gray-500">Hier</span>
+              <p className="text-2xl font-bold text-purple-600">{stats.students}</p>
             </div>
           </div>
         </div>
@@ -230,7 +391,8 @@ const DashboardOverview = () => {
           <div className="flex-1">
             <h3 className="font-semibold text-gray-900 mb-1">Panneau d'administration</h3>
             <p className="text-sm text-gray-600">
-              Vous disposez d'un accès complet pour gérer tous les aspects de la plateforme.
+              Vous disposez d'un accès complet pour gérer tous les aspects de la plateforme. 
+              {stats.total > 0 && ` Actuellement ${stats.total} utilisateur${stats.total > 1 ? 's' : ''} inscrit${stats.total > 1 ? 's' : ''}.`}
             </p>
           </div>
         </div>

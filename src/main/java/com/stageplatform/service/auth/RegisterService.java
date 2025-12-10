@@ -12,6 +12,7 @@ import com.stageplatform.repository.role.RoleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RegisterService {
@@ -35,39 +36,50 @@ public class RegisterService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Transactional
     public User register(RegisterRequest request) {
+        System.out.println("🔵 [RegisterService] Vérification email: " + request.getEmailAddress());
+        
+        // ✅ CORRECTION: Utiliser UserRepository au lieu de AccountRepository
+        if (userRepository.existsByEmailAddress(request.getEmailAddress())) {
+            System.out.println("❌ Email déjà existant: " + request.getEmailAddress());
+            throw new RuntimeException("Un compte existe déjà avec cet email");
+        }
+        
+        System.out.println("✅ Email disponible");
+
+        // Récupérer le domaine et le rôle
+        Domain domain = domainRepository.findById(request.getDomainId())
+            .orElseThrow(() -> new RuntimeException("Domaine introuvable"));
+        Role role = roleRepository.findById(request.getRoleId())
+            .orElseThrow(() -> new RuntimeException("Rôle introuvable"));
+
+        // Créer l'utilisateur
         User user = new User();
         user.setName(request.getName());
         user.setCity(request.getCity());
         user.setDiplomat(request.getDiplomat());
         user.setEmailAddress(request.getEmailAddress());
         user.setPhoneNumber(request.getPhoneNumber());
-        // Lookup domain and role first so we can set them on the User before saving
-        Domain domain = domainRepository.findById(request.getDomainId())
-            .orElseThrow(() -> new RuntimeException("Domaine introuvable"));
-        Role role = roleRepository.findById(request.getRoleId())
-            .orElseThrow(() -> new RuntimeException("Rôle introuvable"));
+        
+        System.out.println("💾 Sauvegarde User: " + user.getName() + ", email: " + user.getEmailAddress());
+        user = userRepository.save(user);
+        System.out.println("✅ User sauvegardé - ID: " + user.getId());
 
-        // Ensure user.password is set to satisfy DB constraint.
-        // Use the same encoded password as the Account so we don't store plaintext.
+        // Créer le compte
         String encodedPassword = passwordEncoder.encode(request.getPassword());
-        user.setPassword(encodedPassword);
-        // set role on user (role_id column is NOT NULL in schema)
-        user.setRole(role);
-        userRepository.save(user);
-
         Account account = new Account();
         account.setLogin(request.getLogin());
-        // Account.email is @NotBlank and required by validation
-        account.setEmail(request.getEmailAddress());
         account.setPassword(encodedPassword);
+        account.setActive(true);
         account.setUser(user);
         account.setDomain(domain);
         account.setRole(role);
-
+        
+        System.out.println("💾 Sauvegarde Account: login=" + account.getLogin());
         accountRepository.save(account);
+        System.out.println("✅ Account sauvegardé - ID: " + account.getId());
 
         return user;
     }
 }
-

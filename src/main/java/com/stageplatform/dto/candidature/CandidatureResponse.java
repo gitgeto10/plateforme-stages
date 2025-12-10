@@ -5,14 +5,14 @@ import java.time.LocalDateTime;
 public class CandidatureResponse {
     private Long id;
     private String message;
-    private boolean validate;
+    private Boolean validate; // ✅ Boolean au lieu de boolean
     private String cvPath;
     private Long offerId;
     private String offerTitle;
     private Long accountId;
     private LocalDateTime createdAt;
     
-    // Nouveaux champs pour les détails de l'offre
+    // Champs pour les détails de l'offre
     private String offerDescription;
     private String ville;
     private String duree;
@@ -21,6 +21,12 @@ public class CandidatureResponse {
     private String entreprise;
     private String emailContact;
     private String telephone;
+    
+    // Champs pour les informations de l'étudiant
+    private String etudiantNom;
+    private String etudiantPrenom;
+    private String etudiantEmail;
+    private Long entrepriseId;
 
     // Getters et Setters
     public Long getId() {
@@ -39,12 +45,18 @@ public class CandidatureResponse {
         this.message = message;
     }
 
-    public boolean isValidate() {
+    // ✅ Méthodes pour Boolean
+    public Boolean getValidate() {
         return validate;
     }
 
-    public void setValidate(boolean validate) {
+    public void setValidate(Boolean validate) {
         this.validate = validate;
+    }
+    
+    // Méthode utilitaire pour la compatibilité
+    public boolean isValidate() {
+        return validate != null && validate;
     }
 
     public String getCvPath() {
@@ -149,5 +161,37 @@ public class CandidatureResponse {
 
     public void setTelephone(String telephone) {
         this.telephone = telephone;
+    }
+
+    public String getEtudiantNom() {
+        return etudiantNom;
+    }
+
+    public void setEtudiantNom(String etudiantNom) {
+        this.etudiantNom = etudiantNom;
+    }
+
+    public String getEtudiantPrenom() {
+        return etudiantPrenom;
+    }
+
+    public void setEtudiantPrenom(String etudiantPrenom) {
+        this.etudiantPrenom = etudiantPrenom;
+    }
+
+    public String getEtudiantEmail() {
+        return etudiantEmail;
+    }
+
+    public void setEtudiantEmail(String etudiantEmail) {
+        this.etudiantEmail = etudiantEmail;
+    }
+
+    public Long getEntrepriseId() {
+        return entrepriseId;
+    }
+
+    public void setEntrepriseId(Long entrepriseId) {
+        this.entrepriseId = entrepriseId;
     }
 }

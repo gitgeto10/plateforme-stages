@@ -12,14 +12,13 @@ import java.util.Optional;
 @Repository
 public interface AccountRepository extends JpaRepository<Account, Long> {
     Optional<Account> findByLogin(String login);
-    Optional<Account> findByEmail(String email);
-    boolean existsByEmail(String email);
     boolean existsByLogin(String login);
     
+    @Query("SELECT COUNT(a) > 0 FROM Account a JOIN a.user u WHERE u.emailAddress = :email")
+    boolean existsByEmail(@Param("email") String email);
     
-    @Query("SELECT a FROM Account a JOIN a.role r WHERE r.name = :roleName")
-    List<Account> findByRoleName(@Param("roleName") String roleName);
-    
+    List<Account> findByRoleName(String roleName);
+
     @Query("SELECT o.creator FROM Offer o WHERE o.creator.id = :creatorId")
     List<Account> findByCreatorId(@Param("creatorId") Long creatorId);
     
@@ -28,4 +27,11 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     
     @Query("SELECT COUNT(o) FROM Offer o WHERE o.creator.id = :creatorId AND o.etat = 'active'")
     int countActiveOffersByCreatorId(@Param("creatorId") Long creatorId);
+
+    // Compter les comptes par rôle
+    @Query("SELECT COUNT(a) FROM Account a WHERE a.role.name = :roleName")
+    long countByRoleName(@Param("roleName") String roleName);
+    
+    List<Account> findByActiveTrue();
+
 }

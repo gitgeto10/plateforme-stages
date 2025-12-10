@@ -33,12 +33,6 @@ public class Account {
     @JsonIgnore
     private String password;
     
-    @NotBlank
-    @Size(max = 100)
-    @Email
-    @Column(unique = true, nullable = false)
-    private String email;
-    
     private boolean active = true;
 
     // Relations
@@ -66,10 +60,9 @@ public class Account {
     // Constructeurs
     public Account() {}
 
-    public Account(String login, String password, String email, Role role) {
+    public Account(String login, String password, Role role) {
         this.login = login;
         this.password = password;
-        this.email = email;
         this.role = role;
     }
 
@@ -89,9 +82,6 @@ public class Account {
     
     @JsonProperty
     public void setPassword(String password) { this.password = password; }
-    
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
     
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }

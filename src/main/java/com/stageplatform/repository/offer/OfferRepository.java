@@ -42,4 +42,5 @@ public interface OfferRepository extends JpaRepository<Offer, Long> {
     // Pour les statistiques
     @Query("SELECT COUNT(o) FROM Offer o WHERE o.etat = :etat")  // ✅
     int countByEtat(@Param("etat") String etat);
+
 }

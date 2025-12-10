@@ -23,12 +23,6 @@ public class User {
     private String diplomat;
     private String city;
     
-    @Column(nullable = true)
-    private String password;
-    
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "role_id", nullable = false)
-    private Role role;
 
     // Relation : un user peut avoir plusieurs comptes
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
@@ -43,8 +37,7 @@ public class User {
         this.emailAddress = emailAddress;
         this.diplomat = diplomat;
         this.city = city;
-        this.password = password;
-        this.role = role;
+
     }
 
     // Getters & Setters
@@ -70,12 +63,6 @@ public class User {
     public String getCity() { return city; }
     public void setCity(String city) { this.city = city; }
     
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
-    
-    public Role getRole() { return role; }
-    public void setRole(Role role) { this.role = role; }
-
     public List<Account> getAccounts() { return accounts; }
     public void setAccounts(List<Account> accounts) { this.accounts = accounts; }
     
@@ -83,6 +70,13 @@ public class User {
     public Account getAccount() {
         if (accounts != null && !accounts.isEmpty()) {
             return accounts.get(0); // Retourne le premier compte associé
+        }
+        return null;
+    }
+        // Méthode utilitaire pour récupérer le rôle via le premier compte
+    public String getRoleName() {
+        if (accounts != null && !accounts.isEmpty() && accounts.get(0).getRole() != null) {
+            return accounts.get(0).getRole().getName();
         }
         return null;
     }

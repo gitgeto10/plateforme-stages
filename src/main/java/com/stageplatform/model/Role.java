@@ -24,11 +24,6 @@ public class Role {
     @JsonIgnore
     private List<Account> accounts;
     
-    // Relation : un rôle peut être associé à plusieurs utilisateurs
-    @OneToMany(mappedBy = "role", fetch = FetchType.LAZY)
-    @JsonIgnore
-    private List<User> users;
-
     public Role() {}
 
     public Role(String name) {
@@ -57,6 +52,5 @@ public class Role {
     public List<Account> getAccounts() { return accounts; }
     public void setAccounts(List<Account> accounts) { this.accounts = accounts; }
     
-    public List<User> getUsers() { return users; }
-    public void setUsers(List<User> users) { this.users = users; }
+   
 }

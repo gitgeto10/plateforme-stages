@@ -1,0 +1,9 @@
+# Fichier: .dockerignore (à la racine pour le backend)
+
+target/
+.mvn/
+*.log
+.git/
+frontend/
+node_modules/
+.env

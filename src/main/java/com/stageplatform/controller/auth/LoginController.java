@@ -17,7 +17,7 @@ import com.stageplatform.service.auth.AuthService;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:3000") // port React
+@CrossOrigin(origins = "*", allowedHeaders = "*")  // ← CHANGEZ ICI : de "http://localhost:3000" à "*"
 public class LoginController {
 
     @Autowired

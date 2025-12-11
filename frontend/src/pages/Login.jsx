@@ -20,7 +20,7 @@ const Login = () => {
           navigate('/entreprise')
           break
         case 'ETUDIANT':
-          navigate('/etudiant')
+          navigate('/etudiant/offres')
           break
         case 'ADMIN':
           navigate('/admin')
